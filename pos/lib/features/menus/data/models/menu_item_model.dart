@@ -1,0 +1,88 @@
+import 'package:pos/features/menus/domain/entities/menu_item_entity.dart';
+
+class MenuItemModel extends MenuItemEntity {
+  const MenuItemModel({
+    required super.id,
+    required super.name,
+    super.variant,
+    super.description,
+    super.menuItemCategoryId,
+    required super.price,
+    super.tax,
+    super.sku,
+    super.gtin,
+    super.unitType,
+    super.siteVisibility,
+    super.tileLabel,
+    super.tileColor,
+    super.imagePath,
+    required super.isActive,
+    required super.quantity,
+    required super.minimumQuantity,
+    required super.createdAt,
+    required super.branchId,
+    super.imageUrl,
+    super.imageFullPath,
+    super.categories,
+    super.ingredients,
+    super.options,
+  });
+
+  factory MenuItemModel.fromJson(Map<String, dynamic> json) {
+    return MenuItemModel(
+      id: json['id'],
+      name: json['name'],
+      variant: json['variant'],
+      description: json['description'],
+      menuItemCategoryId: json['menu_item_category_id'],
+      price: json['price'].toString(),
+      tax: json['tax']?.toString(),
+      sku: json['sku'],
+      gtin: json['gtin'],
+      unitType: json['unit_type'],
+      siteVisibility: json['site_visibility'],
+      tileLabel: json['tile_label'],
+      tileColor: json['tile_color'],
+      imagePath: json['image_path'],
+      isActive: json['is_active'] ?? false,
+      quantity: json['quantity'] ?? 0,
+      minimumQuantity: json['minimum_quantity'] ?? 0,
+      createdAt: json['created_at'],
+      branchId: json['branch_id'] ?? 0,
+      imageUrl: json['image_url'],
+      imageFullPath: json['image_full_path'],
+      categories: json['categories'],
+      ingredients: json['ingredients'],
+      options: json['options'],
+    );
+  }
+
+  Map<String, dynamic> toJson() {
+    return {
+      'id': id,
+      'name': name,
+      'variant': variant,
+      'description': description,
+      'menu_item_category_id': menuItemCategoryId,
+      'price': price,
+      'tax': tax,
+      'sku': sku,
+      'gtin': gtin,
+      'unit_type': unitType,
+      'site_visibility': siteVisibility,
+      'tile_label': tileLabel,
+      'tile_color': tileColor,
+      'image_path': imagePath,
+      'is_active': isActive,
+      'quantity': quantity,
+      'minimum_quantity': minimumQuantity,
+      'created_at': createdAt,
+      'branch_id': branchId,
+      'image_url': imageUrl,
+      'image_full_path': imageFullPath,
+      'categories': categories,
+      'ingredients': ingredients,
+      'options': options,
+    };
+  }
+}
