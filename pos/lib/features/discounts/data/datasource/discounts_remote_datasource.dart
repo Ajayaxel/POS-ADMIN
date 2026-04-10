@@ -105,9 +105,13 @@ class DiscountsRemoteDataSourceImpl implements DiscountsRemoteDataSource {
           statusCode: response.statusCode,
         );
       }
-      print('Edit Discount SUCCESS: ${response.data['message'] ?? 'Discount updated successfully'}');
+      print(
+        'Edit Discount SUCCESS: ${response.data['message'] ?? 'Discount updated successfully'}',
+      );
     } on DioException catch (e) {
-      print('Edit Discount FAILED (DioException): ${e.response?.data['message'] ?? e.message}');
+      print(
+        'Edit Discount FAILED (DioException): ${e.response?.data['message'] ?? e.message}',
+      );
       throw ServerException(
         message: e.response?.data['message'] ?? 'Network error',
         statusCode: e.response?.statusCode,
@@ -120,7 +124,10 @@ class DiscountsRemoteDataSourceImpl implements DiscountsRemoteDataSource {
   }
 
   @override
-  Future<void> createDiscount(String uniqueId, Map<String, dynamic> body) async {
+  Future<void> createDiscount(
+    String uniqueId,
+    Map<String, dynamic> body,
+  ) async {
     try {
       final response = await dio.post(
         '${ApiConstants.baseUrl}/api/$uniqueId/admin/discounts',

@@ -21,7 +21,8 @@ class SessionDetailsModal extends StatefulWidget {
       barrierLabel: '',
       barrierColor: Colors.black54,
       transitionDuration: const Duration(milliseconds: 300),
-      pageBuilder: (context, anim1, anim2) => SessionDetailsModal(sessionId: sessionId),
+      pageBuilder: (context, anim1, anim2) =>
+          SessionDetailsModal(sessionId: sessionId),
       transitionBuilder: (context, anim1, anim2, child) {
         return SlideTransition(
           position: Tween<Offset>(
@@ -44,7 +45,9 @@ class _SessionDetailsModalState extends State<SessionDetailsModal> {
     super.initState();
     final authState = context.read<AuthBloc>().state;
     if (authState is Authenticated) {
-      context.read<PosBloc>().add(GetSessionDetails(authState.uniqueId, widget.sessionId));
+      context.read<PosBloc>().add(
+        GetSessionDetails(authState.uniqueId, widget.sessionId),
+      );
     }
   }
 
@@ -83,9 +86,11 @@ class _SessionDetailsModalState extends State<SessionDetailsModal> {
                           final authState = context.read<AuthBloc>().state;
                           if (authState is Authenticated) {
                             context.read<PosBloc>().add(
-                                  GetSessionDetails(
-                                      authState.uniqueId, widget.sessionId),
-                                );
+                              GetSessionDetails(
+                                authState.uniqueId,
+                                widget.sessionId,
+                              ),
+                            );
                           }
                         },
                         child: const Text('Retry'),
@@ -131,32 +136,26 @@ class _SessionDetailsModalState extends State<SessionDetailsModal> {
               children: [
                 _buildInfoSection(session),
                 const SizedBox(height: 32),
-                _buildSummarySection(
-                  'Cash Summary',
-                  [
-                    _infoItem('Opening Cash', session.cashSummary.openingCash),
-                    _infoItem('Declared Cash', session.cashSummary.declaredCash),
-                    _infoItem('Cash Over Short', session.cashSummary.cashOverShort),
-                  ],
-                ),
+                _buildSummarySection('Cash Summary', [
+                  _infoItem('Opening Cash', session.cashSummary.openingCash),
+                  _infoItem('Declared Cash', session.cashSummary.declaredCash),
+                  _infoItem(
+                    'Cash Over Short',
+                    session.cashSummary.cashOverShort,
+                  ),
+                ]),
                 const SizedBox(height: 32),
-                _buildSummarySection(
-                  'Payment Breakdown',
-                  [
-                    _infoItem('Card Sales', session.paymentBreakdown.cardSales),
-                    _infoItem('Cash Sales', session.paymentBreakdown.cashSales),
-                    _infoItem('Other Sales', session.paymentBreakdown.otherSales),
-                  ],
-                ),
+                _buildSummarySection('Payment Breakdown', [
+                  _infoItem('Card Sales', session.paymentBreakdown.cardSales),
+                  _infoItem('Cash Sales', session.paymentBreakdown.cashSales),
+                  _infoItem('Other Sales', session.paymentBreakdown.otherSales),
+                ]),
                 const SizedBox(height: 32),
-                _buildSummarySection(
-                  'Sales & Orders Summary',
-                  [
-                    _infoItem('Total Sales', session.salesSummary.totalSales),
-                    _infoItem('Total Refunds', session.salesSummary.totalRefunds),
-                    _infoItem('Orders Count', session.salesSummary.ordersCount),
-                  ],
-                ),
+                _buildSummarySection('Sales & Orders Summary', [
+                  _infoItem('Total Sales', session.salesSummary.totalSales),
+                  _infoItem('Total Refunds', session.salesSummary.totalRefunds),
+                  _infoItem('Orders Count', session.salesSummary.ordersCount),
+                ]),
               ],
             ),
           ),
@@ -228,10 +227,7 @@ class _SessionDetailsModalState extends State<SessionDetailsModal> {
         const SizedBox(height: 4),
         Text(
           value,
-          style: GoogleFonts.lato(
-            fontSize: 14,
-            color: Colors.grey[600],
-          ),
+          style: GoogleFonts.lato(fontSize: 14, color: Colors.grey[600]),
         ),
       ],
     );
@@ -260,7 +256,9 @@ class _SessionDetailsModalState extends State<SessionDetailsModal> {
           child: Text(
             status,
             style: GoogleFonts.lato(
-              color: isOpened ? const Color(0xFF22c55e) : const Color(0xFF3b82f6),
+              color: isOpened
+                  ? const Color(0xFF22c55e)
+                  : const Color(0xFF3b82f6),
               fontSize: 12,
               fontWeight: FontWeight.bold,
             ),

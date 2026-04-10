@@ -86,6 +86,10 @@ import 'package:pos/features/seating_plan/domain/usecases/create_seating_plan_fl
 import 'package:pos/features/seating_plan/domain/usecases/update_seating_plan_floor_usecase.dart';
 import 'package:pos/features/seating_plan/domain/usecases/get_seating_plan_floor_form_data_usecase.dart';
 import 'package:pos/features/seating_plan/domain/usecases/create_seating_plan_table_usecase.dart';
+import 'package:pos/features/seating_plan/domain/usecases/get_seating_plan_tables_by_branch_usecase.dart';
+import 'package:pos/features/seating_plan/domain/usecases/get_pos_general_data_usecase.dart';
+import 'package:pos/features/seating_plan/domain/usecases/get_pos_categories_with_items_usecase.dart';
+import 'package:pos/features/seating_plan/domain/usecases/get_pos_orders_by_branch_usecase.dart';
 import 'package:pos/features/seating_plan/presentation/bloc/seating_plan_bloc.dart';
 import 'package:pos/features/branches/data/datasource/branches_remote_datasource.dart';
 import 'package:pos/features/branches/data/repository_impl/branches_repository_impl.dart';
@@ -258,6 +262,8 @@ void main() async {
   final getSeatingPlanTablesUseCase = GetSeatingPlanTablesUseCase(
     seatingPlanRepository,
   );
+  final getSeatingPlanTablesByBranchUseCase =
+      GetSeatingPlanTablesByBranchUseCase(seatingPlanRepository);
   final getSeatingPlanZonesUseCase = GetSeatingPlanZonesUseCase(
     repository: seatingPlanRepository,
   );
@@ -306,6 +312,15 @@ void main() async {
   final createSeatingPlanTableUseCase = CreateSeatingPlanTableUseCase(
     repository: seatingPlanRepository,
   );
+  final getPosGeneralDataUseCase = GetPosGeneralDataUseCase(
+    repository: seatingPlanRepository,
+  );
+  final getPosCategoriesWithItemsUseCase = GetPosCategoriesWithItemsUseCase(
+    repository: seatingPlanRepository,
+  );
+  final getPosOrdersByBranchUseCase = GetPosOrdersByBranchUseCase(
+    repository: seatingPlanRepository,
+  );
 
   // Branches dependencies
   final branchesRemoteDataSource = BranchesRemoteDataSourceImpl(dio: dio);
@@ -327,8 +342,9 @@ void main() async {
   final deleteDiscountUseCase = DeleteDiscountUseCase(discountsRepository);
   final updateDiscountUseCase = UpdateDiscountUseCase(discountsRepository);
   final createDiscountUseCase = CreateDiscountUseCase(discountsRepository);
-  final getDiscountFormDataUseCase =
-      GetDiscountFormDataUseCase(discountsRepository);
+  final getDiscountFormDataUseCase = GetDiscountFormDataUseCase(
+    discountsRepository,
+  );
 
   // Menus dependencies
   final menusRemoteDataSource = MenusRemoteDataSourceImpl(dio: dio);
@@ -418,6 +434,8 @@ void main() async {
         BlocProvider(
           create: (context) => SeatingPlanBloc(
             getSeatingPlanTablesUseCase: getSeatingPlanTablesUseCase,
+            getSeatingPlanTablesByBranchUseCase:
+                getSeatingPlanTablesByBranchUseCase,
             getSeatingPlanZonesUseCase: getSeatingPlanZonesUseCase,
             getSeatingPlanFloorsUseCase: getSeatingPlanFloorsUseCase,
             deleteSeatingPlanTableUseCase: deleteSeatingPlanTableUseCase,
@@ -437,6 +455,9 @@ void main() async {
             getSeatingPlanFloorFormDataUseCase:
                 getSeatingPlanFloorFormDataUseCase,
             createSeatingPlanTableUseCase: createSeatingPlanTableUseCase,
+            getPosGeneralDataUseCase: getPosGeneralDataUseCase,
+            getPosCategoriesWithItemsUseCase: getPosCategoriesWithItemsUseCase,
+            getPosOrdersByBranchUseCase: getPosOrdersByBranchUseCase,
           ),
         ),
         BlocProvider(

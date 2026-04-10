@@ -7,7 +7,7 @@ class SessionDetailEntity {
   final String openedAt;
   final String closedAt;
   final String? note;
-  
+
   final CashSummaryEntity cashSummary;
   final PaymentBreakdownEntity paymentBreakdown;
   final SalesSummaryEntity salesSummary;

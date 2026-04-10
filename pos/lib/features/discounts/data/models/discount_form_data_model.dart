@@ -53,10 +53,7 @@ class BranchOptionModel extends BranchOption {
   const BranchOptionModel({required super.id, required super.name});
 
   factory BranchOptionModel.fromJson(Map<String, dynamic> json) {
-    return BranchOptionModel(
-      id: json['id'],
-      name: json['name'] ?? '',
-    );
+    return BranchOptionModel(id: json['id'], name: json['name'] ?? '');
   }
 }
 
@@ -64,10 +61,7 @@ class CategoryOptionModel extends CategoryOption {
   const CategoryOptionModel({required super.id, required super.name});
 
   factory CategoryOptionModel.fromJson(Map<String, dynamic> json) {
-    return CategoryOptionModel(
-      id: json['id'] ?? 0,
-      name: json['name'] ?? '',
-    );
+    return CategoryOptionModel(id: json['id'] ?? 0, name: json['name'] ?? '');
   }
 }
 
@@ -75,10 +69,7 @@ class ProductOptionModel extends ProductOption {
   const ProductOptionModel({required super.id, required super.name});
 
   factory ProductOptionModel.fromJson(Map<String, dynamic> json) {
-    return ProductOptionModel(
-      id: json['id'] ?? 0,
-      name: json['name'] ?? '',
-    );
+    return ProductOptionModel(id: json['id'] ?? 0, name: json['name'] ?? '');
   }
 }
 

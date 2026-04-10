@@ -48,6 +48,7 @@ class _TableEditDialogState extends State<TableEditDialog> {
 
   SeatingPlanBranchFormDataEntity? _selectedBranch;
   SeatingPlanFloorFormDataEntity? _selectedFloor;
+  SeatingPlanTableFormDataEntity? _formData;
 
   @override
   void initState() {
@@ -96,35 +97,28 @@ class _TableEditDialogState extends State<TableEditDialog> {
         ),
         child: BlocConsumer<SeatingPlanBloc, SeatingPlanState>(
           listener: (context, state) {
-            if (state is SeatingPlanTableUpdateSuccess ||
-                state is SeatingPlanTableActionSuccess) {
+            if (state.status == SeatingPlanStatus.actionSuccess) {
               Navigator.pop(context);
             }
           },
           builder: (context, state) {
-            if (state is! SeatingPlanTableFormDataLoaded &&
-                state is! SeatingPlanLoading &&
-                state is! SeatingPlanTableUpdateSuccess &&
-                state is! SeatingPlanTableActionSuccess &&
-                state is! SeatingPlanError) {
+            final isLoading = state.status == SeatingPlanStatus.loading;
+            final hasData = state.formData != null;
+
+            if (isLoading && !hasData) {
               return const SizedBox(
                 height: 300,
                 child: Center(child: AppLoader()),
               );
             }
 
-            if (state is SeatingPlanLoading) {
-              return const SizedBox(
-                height: 300,
-                child: Center(child: AppLoader()),
-              );
-            }
+            if (hasData) {
+              _formData = state.formData;
 
-            if (state is SeatingPlanTableFormDataLoaded) {
               // Initialize selections if they match form data
               if (_selectedBranch == null && _selectedBranchId != null) {
                 try {
-                  _selectedBranch = state.formData.branches.firstWhere(
+                  _selectedBranch = _formData!.branches.firstWhere(
                     (b) => b.id == _selectedBranchId,
                   );
                   if (_selectedFloorName != null) {
@@ -140,142 +134,145 @@ class _TableEditDialogState extends State<TableEditDialog> {
               // Try to match shape if in edit mode
               if (_selectedShapeId == null && widget.table?.shape != null) {
                 try {
-                  _selectedShapeId = state.formData.shapes
+                  _selectedShapeId = _formData!.shapes
                       .firstWhere((s) => s.name == widget.table!.shape)
                       .id;
                 } catch (_) {}
               }
-
-              return Form(
-                key: _formKey,
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Text(
-                          widget.table == null ? 'Create Table' : 'Edit Table',
-                          style: GoogleFonts.lato(
-                            fontSize: 20,
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
-                        IconButton(
-                          onPressed: () => Navigator.pop(context),
-                          icon: const Icon(Icons.close),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 24),
-                    _buildTextField('Table Name', _nameController),
-                    const SizedBox(height: 16),
-                    Row(
-                      children: [
-                        Expanded(
-                          child: _buildBranchDropdown(state.formData.branches),
-                        ),
-                        const SizedBox(width: 16),
-                        Expanded(child: _buildFloorDropdown()),
-                      ],
-                    ),
-                    const SizedBox(height: 16),
-                    Row(
-                      children: [
-                        Expanded(child: _buildZoneDropdown()),
-                        const SizedBox(width: 16),
-                        Expanded(
-                          child: _buildShapeDropdown(state.formData.shapes),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 16),
-                    Row(
-                      children: [
-                        Expanded(
-                          child: _buildTextField(
-                            'Capacity',
-                            _capacityController,
-                            isNumber: true,
-                          ),
-                        ),
-                        const SizedBox(width: 16),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                'Status',
-                                style: GoogleFonts.lato(
-                                  fontWeight: FontWeight.bold,
-                                  fontSize: 14,
-                                ),
-                              ),
-                              const SizedBox(height: 8),
-                              Row(
-                                children: [
-                                  Switch(
-                                    value: _isActive,
-                                    onChanged: (val) =>
-                                        setState(() => _isActive = val),
-                                    activeColor: AppColors.redColor,
-                                  ),
-                                  const SizedBox(width: 8),
-                                  Text('Is Active', style: GoogleFonts.lato()),
-                                ],
-                              ),
-                            ],
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 32),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.end,
-                      children: [
-                        TextButton(
-                          onPressed: () => Navigator.pop(context),
-                          child: Text(
-                            'Cancel',
-                            style: GoogleFonts.lato(color: Colors.grey),
-                          ),
-                        ),
-                        const SizedBox(width: 16),
-                        ElevatedButton(
-                          onPressed: _submitForm,
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: AppColors.redColor,
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 32,
-                              vertical: 16,
-                            ),
-                          ),
-                          child: Text(
-                            widget.table == null ? 'Create' : 'Update',
-                            style: GoogleFonts.lato(
-                              color: Colors.white,
-                              fontWeight: FontWeight.bold,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
-              );
             }
 
-            if (state is SeatingPlanError) {
+            if (!hasData && state.status == SeatingPlanStatus.error) {
               return Center(
                 child: Text(
-                  state.message,
+                  state.message ?? 'Error loading data',
                   style: const TextStyle(color: Colors.red),
                 ),
               );
             }
 
-            return const Center(child: Text('Failed to load form data'));
+            if (!hasData) {
+              return const SizedBox(
+                height: 300,
+                child: Center(child: AppLoader()),
+              );
+            }
+
+            return Form(
+              key: _formKey,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Text(
+                        widget.table == null ? 'Create Table' : 'Edit Table',
+                        style: GoogleFonts.lato(
+                          fontSize: 20,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                      IconButton(
+                        onPressed: () => Navigator.pop(context),
+                        icon: const Icon(Icons.close),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 24),
+                  _buildTextField('Table Name', _nameController),
+                  const SizedBox(height: 16),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: _buildBranchDropdown(_formData!.branches),
+                      ),
+                      const SizedBox(width: 16),
+                      Expanded(child: _buildFloorDropdown()),
+                    ],
+                  ),
+                  const SizedBox(height: 16),
+                  Row(
+                    children: [
+                      Expanded(child: _buildZoneDropdown()),
+                      const SizedBox(width: 16),
+                      Expanded(child: _buildShapeDropdown(_formData!.shapes)),
+                    ],
+                  ),
+                  const SizedBox(height: 16),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: _buildTextField(
+                          'Capacity',
+                          _capacityController,
+                          isNumber: true,
+                        ),
+                      ),
+                      const SizedBox(width: 16),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              'Status',
+                              style: GoogleFonts.lato(
+                                fontWeight: FontWeight.bold,
+                                fontSize: 14,
+                              ),
+                            ),
+                            const SizedBox(height: 8),
+                            Row(
+                              children: [
+                                Switch(
+                                  value: _isActive,
+                                  onChanged: (val) =>
+                                      setState(() => _isActive = val),
+                                  activeColor: AppColors.redColor,
+                                ),
+                                const SizedBox(width: 8),
+                                Text('Is Active', style: GoogleFonts.lato()),
+                              ],
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 32),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.end,
+                    children: [
+                      TextButton(
+                        onPressed: () => Navigator.pop(context),
+                        child: Text(
+                          'Cancel',
+                          style: GoogleFonts.lato(color: Colors.grey),
+                        ),
+                      ),
+                      const SizedBox(width: 16),
+                      ElevatedButton(
+                        onPressed: _submitForm,
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: AppColors.redColor,
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 32,
+                            vertical: 16,
+                          ),
+                        ),
+                        child: Text(
+                          widget.table == null ? 'Create' : 'Update',
+                          style: GoogleFonts.lato(
+                            color: Colors.white,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            );
           },
         ),
       ),
@@ -527,15 +524,27 @@ class _TableEditDialogState extends State<TableEditDialog> {
   }
 
   void _submitForm() {
-    if (_formKey.currentState!.validate()) {
+    if (_formKey.currentState!.validate() && _formData != null) {
+      final selectedShape = _formData!.shapes
+          .cast<SeatingPlanShapeEntity>()
+          .firstWhere(
+            (s) => s.id == _selectedShapeId,
+            orElse: () => const SeatingPlanShapeEntity(id: 0, name: ''),
+          );
+
+      final data = {
+        'name': _nameController.text,
+        'branch_id': _selectedBranchId,
+        'floor_id': _selectedFloor?.id,
+        'zone_id': _selectedZoneId,
+        'shape_id': _selectedShapeId,
+        'shape': selectedShape.name,
+        'capacity': int.tryParse(_capacityController.text) ?? 0,
+        'is_active': _isActive,
+        'status': 'available', // Default status for new/updated tables
+      };
+
       if (widget.table == null) {
-        final data = {
-          'name': _nameController.text,
-          'zone_id': _selectedZoneId,
-          'shape_id': _selectedShapeId,
-          'capacity': int.tryParse(_capacityController.text) ?? 0,
-          'is_active': _isActive,
-        };
         context.read<SeatingPlanBloc>().add(
           CreateSeatingPlanTableRequested(
             uniqueId: widget.uniqueId,
@@ -543,16 +552,6 @@ class _TableEditDialogState extends State<TableEditDialog> {
           ),
         );
       } else {
-        final data = {
-          'name': _nameController.text,
-          'zone_id': _selectedZoneId,
-          'capacity': int.tryParse(_capacityController.text) ?? 0,
-          'branches': _selectedBranchId,
-          'floors': _selectedFloorName,
-          'is_active': _isActive,
-          if (_selectedShapeId != null) 'shape_id': _selectedShapeId,
-        };
-
         context.read<SeatingPlanBloc>().add(
           UpdateSeatingPlanTableRequested(
             uniqueId: widget.uniqueId,

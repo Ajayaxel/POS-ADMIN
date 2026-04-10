@@ -9,6 +9,7 @@ import 'package:pos/features/branches/presentation/screens/branches_screen.dart'
 import 'package:pos/features/discounts/presentation/screens/discounts_screen.dart';
 import 'package:pos/features/menus/presentation/screens/menus_screen.dart';
 import 'package:pos/features/pos/presentation/screens/pos_screen.dart';
+import 'package:pos/features/seating_plan/presentation/screens/seating_plan_screen.dart';
 import 'package:pos/features/seating_plan/presentation/screens/operational_seating_screen.dart';
 import 'package:pos/features/sales/presentation/screens/orders_kds_screen.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -267,7 +268,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
       case 2:
         return const InventoryScreen();
       case 3:
-        return const OperationalSeatingScreen();
+        return const SeatingPlanScreen();
       case 4:
         return const MenusScreen();
       case 5:

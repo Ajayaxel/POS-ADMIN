@@ -92,9 +92,7 @@ class _CashMovementTabViewState extends State<CashMovementTabView> {
   Widget _buildHeader() {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
-      decoration: const BoxDecoration(
-        color: Color(0xFFF5F6FA),
-      ),
+      decoration: const BoxDecoration(color: Color(0xFFF5F6FA)),
       child: Row(
         children: [
           _headerText('Counter', 1.5),
@@ -156,10 +154,7 @@ class _CashMovementTabViewState extends State<CashMovementTabView> {
       flex: (flexRatio * 100).toInt(),
       child: Text(
         text,
-        style: GoogleFonts.lato(
-          color: Colors.grey[600],
-          fontSize: 13,
-        ),
+        style: GoogleFonts.lato(color: Colors.grey[600], fontSize: 13),
       ),
     );
   }

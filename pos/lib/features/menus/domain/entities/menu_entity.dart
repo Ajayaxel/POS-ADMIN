@@ -1,5 +1,15 @@
 import 'package:equatable/equatable.dart';
 
+class MenuBranchEntity extends Equatable {
+  final int id;
+  final String name;
+
+  const MenuBranchEntity({required this.id, required this.name});
+
+  @override
+  List<Object?> get props => [id, name];
+}
+
 class MenuEntity extends Equatable {
   final int id;
   final String name;
@@ -13,6 +23,7 @@ class MenuEntity extends Equatable {
   final String createdAt;
   final int menuItemsCount;
   final String? imageUrl;
+  final List<MenuBranchEntity> branches;
 
   const MenuEntity({
     required this.id,
@@ -27,6 +38,7 @@ class MenuEntity extends Equatable {
     required this.createdAt,
     required this.menuItemsCount,
     this.imageUrl,
+    this.branches = const [],
   });
 
   @override
@@ -43,5 +55,6 @@ class MenuEntity extends Equatable {
     createdAt,
     menuItemsCount,
     imageUrl,
+    branches,
   ];
 }

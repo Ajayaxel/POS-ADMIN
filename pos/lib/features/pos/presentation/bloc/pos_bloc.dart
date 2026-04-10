@@ -149,8 +149,10 @@ class PosBloc extends Bloc<PosEvent, PosState> {
     on<GetSessionDetails>((event, emit) async {
       emit(PosLoading());
       try {
-        final sessionDetail =
-            await getSessionDetailsUseCase(event.uniqueId, event.sessionId);
+        final sessionDetail = await getSessionDetailsUseCase(
+          event.uniqueId,
+          event.sessionId,
+        );
         emit(SessionDetailsLoaded(sessionDetail));
       } catch (e) {
         emit(PosError(e.toString()));

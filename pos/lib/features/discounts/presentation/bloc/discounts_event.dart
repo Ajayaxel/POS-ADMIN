@@ -45,10 +45,7 @@ class CreateDiscountRequested extends DiscountsEvent {
   final String uniqueId;
   final Map<String, dynamic> body;
 
-  const CreateDiscountRequested({
-    required this.uniqueId,
-    required this.body,
-  });
+  const CreateDiscountRequested({required this.uniqueId, required this.body});
 
   @override
   List<Object?> get props => [uniqueId, body];

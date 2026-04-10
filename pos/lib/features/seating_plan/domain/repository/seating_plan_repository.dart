@@ -1,4 +1,7 @@
 import 'package:pos/features/seating_plan/domain/entities/seating_plan_entity.dart';
+import 'package:pos/features/seating_plan/domain/entities/pos_general_data_entity.dart';
+import 'package:pos/features/seating_plan/domain/entities/pos_category_item_entity.dart';
+import 'package:pos/features/seating_plan/domain/entities/pos_order_list_entity.dart';
 
 abstract class SeatingPlanRepository {
   Future<List<SeatingPlanTableEntity>> getTables({required String uniqueId});
@@ -44,5 +47,21 @@ abstract class SeatingPlanRepository {
   Future<void> createTable({
     required String uniqueId,
     required Map<String, dynamic> data,
+  });
+  Future<List<SeatingPlanTableEntity>> getTablesByBranch({
+    required String uniqueId,
+    required int branchId,
+  });
+  Future<PosGeneralDataEntity> getPosGeneralData({
+    required String uniqueId,
+    required int branchId,
+  });
+  Future<List<PosCategoryWithItemsEntity>> getPosCategoriesWithItems({
+    required String uniqueId,
+    required int menuId,
+  });
+  Future<PosOrderListEntity> getPosOrdersByBranch({
+    required String uniqueId,
+    required int branchId,
   });
 }

@@ -80,29 +80,22 @@ class _FloorEditDialogState extends State<FloorEditDialog> {
         ),
         child: BlocConsumer<SeatingPlanBloc, SeatingPlanState>(
           listener: (context, state) {
-            if (state is SeatingPlanFloorActionSuccess) {
+            if (state.status == SeatingPlanStatus.actionSuccess) {
               Navigator.pop(context);
             }
           },
           builder: (context, state) {
-            if (state is! SeatingPlanFloorFormDataLoaded &&
-                state is! SeatingPlanLoading &&
-                state is! SeatingPlanFloorActionSuccess &&
-                state is! SeatingPlanError) {
+            final isLoading = state.status == SeatingPlanStatus.loading;
+            final hasData = state.formData != null;
+
+            if (isLoading && !hasData) {
               return const SizedBox(
                 height: 250,
                 child: Center(child: AppLoader()),
               );
             }
 
-            if (state is SeatingPlanLoading) {
-              return const SizedBox(
-                height: 250,
-                child: Center(child: AppLoader()),
-              );
-            }
-
-            if (state is SeatingPlanFloorFormDataLoaded) {
+            if (hasData) {
               return Form(
                 key: _formKey,
                 child: Column(
@@ -128,7 +121,7 @@ class _FloorEditDialogState extends State<FloorEditDialog> {
                     const SizedBox(height: 24),
                     _buildTextField('Floor Name', _nameController),
                     const SizedBox(height: 16),
-                    _buildBranchDropdown(state.formData.branches),
+                    _buildBranchDropdown(state.formData!.branches),
                     const SizedBox(height: 24),
                     Row(
                       children: [
@@ -177,16 +170,16 @@ class _FloorEditDialogState extends State<FloorEditDialog> {
               );
             }
 
-            if (state is SeatingPlanError) {
+            if (state.status == SeatingPlanStatus.error) {
               return Center(
                 child: Text(
-                  state.message,
+                  state.message ?? 'Error loading data',
                   style: const TextStyle(color: Colors.red),
                 ),
               );
             }
 
-            return const Center(child: Text('Failed to load form data'));
+            return const Center(child: AppLoader());
           },
         ),
       ),

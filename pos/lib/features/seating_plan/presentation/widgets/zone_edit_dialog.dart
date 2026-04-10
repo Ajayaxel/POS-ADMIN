@@ -84,34 +84,26 @@ class _ZoneEditDialogState extends State<ZoneEditDialog> {
         ),
         child: BlocConsumer<SeatingPlanBloc, SeatingPlanState>(
           listener: (context, state) {
-            if (state is SeatingPlanZoneActionSuccess) {
+            if (state.status == SeatingPlanStatus.actionSuccess) {
               Navigator.pop(context);
             }
           },
           builder: (context, state) {
-            if (state is! SeatingPlanZoneFormDataLoaded &&
-                state is! SeatingPlanLoading &&
-                state is! SeatingPlanZoneActionSuccess &&
-                state is! SeatingPlanError) {
-              // Initial load before form data
+            final isLoading = state.status == SeatingPlanStatus.loading;
+            final hasData = state.formData != null;
+
+            if (isLoading && !hasData) {
               return const SizedBox(
                 height: 300,
                 child: Center(child: AppLoader()),
               );
             }
 
-            if (state is SeatingPlanLoading) {
-              return const SizedBox(
-                height: 300,
-                child: Center(child: AppLoader()),
-              );
-            }
-
-            if (state is SeatingPlanZoneFormDataLoaded) {
+            if (hasData) {
               // Initialize selections if they match form data
               if (_selectedBranch == null && _selectedBranchId != null) {
                 try {
-                  _selectedBranch = state.formData.branches.firstWhere(
+                  _selectedBranch = state.formData!.branches.firstWhere(
                     (b) => b.id == _selectedBranchId,
                   );
                 } catch (_) {}
@@ -145,7 +137,7 @@ class _ZoneEditDialogState extends State<ZoneEditDialog> {
                     Row(
                       children: [
                         Expanded(
-                          child: _buildBranchDropdown(state.formData.branches),
+                          child: _buildBranchDropdown(state.formData!.branches),
                         ),
                         const SizedBox(width: 16),
                         Expanded(child: _buildFloorDropdown()),
@@ -199,16 +191,16 @@ class _ZoneEditDialogState extends State<ZoneEditDialog> {
               );
             }
 
-            if (state is SeatingPlanError) {
+            if (state.status == SeatingPlanStatus.error) {
               return Center(
                 child: Text(
-                  state.message,
+                  state.message ?? 'Error loading data',
                   style: const TextStyle(color: Colors.red),
                 ),
               );
             }
 
-            return const Center(child: Text('Failed to load form data'));
+            return const Center(child: AppLoader());
           },
         ),
       ),

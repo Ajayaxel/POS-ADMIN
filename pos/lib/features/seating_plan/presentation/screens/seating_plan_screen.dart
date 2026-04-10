@@ -84,51 +84,47 @@ class _SeatingPlanScreenState extends State<SeatingPlanScreen> {
                 Expanded(
                   child: BlocListener<SeatingPlanBloc, SeatingPlanState>(
                     listener: (context, state) {
-                      if (state is SeatingPlanDeleteSuccess) {
-                        AppToast.showSuccess(context, state.message);
-                      } else if (state is SeatingPlanTableUpdateSuccess) {
-                        AppToast.showSuccess(context, state.message);
-                      } else if (state is SeatingPlanTableActionSuccess) {
-                        AppToast.showSuccess(context, state.message);
-                      } else if (state is SeatingPlanZoneActionSuccess) {
-                        AppToast.showSuccess(context, state.message);
-                      } else if (state is SeatingPlanFloorActionSuccess) {
-                        AppToast.showSuccess(context, state.message);
-                      } else if (state is SeatingPlanError) {
-                        AppToast.showError(context, state.message);
+                      if (state.status == SeatingPlanStatus.actionSuccess &&
+                          state.message != null) {
+                        AppToast.showSuccess(context, state.message!);
+                      } else if (state.status == SeatingPlanStatus.error &&
+                          state.message != null) {
+                        AppToast.showError(context, state.message!);
                       }
                     },
                     child: BlocBuilder<SeatingPlanBloc, SeatingPlanState>(
-                      buildWhen: (previous, current) =>
-                          current is SeatingPlanLoading ||
-                          current is SeatingPlanTablesLoaded ||
-                          current is SeatingPlanMergesLoaded ||
-                          current is SeatingPlanZonesLoaded ||
-                          current is SeatingPlanFloorsLoaded ||
-                          current is SeatingPlanError ||
-                          current is SeatingPlanInitial,
                       builder: (context, state) {
-                        if (state is SeatingPlanLoading) {
+                        if (state.status == SeatingPlanStatus.loading &&
+                            state.tables.isEmpty &&
+                            state.merges.isEmpty &&
+                            state.zones.isEmpty &&
+                            state.floors.isEmpty) {
                           return const Center(child: AppLoader());
-                        } else if (state is SeatingPlanTablesLoaded) {
+                        }
+
+                        if (_selectedTabIndex == 0) {
                           return _buildSeatingTable(
                             constraints.maxWidth,
                             state.tables,
+                            state.formData,
                           );
-                        } else if (state is SeatingPlanMergesLoaded) {
+                        } else if (_selectedTabIndex == 1) {
                           return _buildMergesTable(state.merges);
-                        } else if (state is SeatingPlanZonesLoaded) {
+                        } else if (_selectedTabIndex == 2) {
                           return _buildZonesTable(state.zones);
-                        } else if (state is SeatingPlanFloorsLoaded) {
+                        } else if (_selectedTabIndex == 3) {
                           return _buildFloorsTable(state.floors);
-                        } else if (state is SeatingPlanError) {
+                        }
+
+                        if (state.status == SeatingPlanStatus.error) {
                           return Center(
                             child: Text(
-                              state.message,
+                              state.message ?? 'An error occurred',
                               style: GoogleFonts.lato(color: Colors.red),
                             ),
                           );
                         }
+
                         return Center(
                           child: Text(
                             _selectedTabIndex == 1
@@ -161,43 +157,39 @@ class _SeatingPlanScreenState extends State<SeatingPlanScreen> {
           'Seating Plan',
           style: GoogleFonts.lato(
             fontSize: 28,
-            fontWeight: FontWeight.w600,
+            fontWeight: FontWeight.bold,
             color: Colors.black,
           ),
         ),
         Row(
           children: [
             Container(
-              width: isMobile ? 180 : 320,
-              height: 48,
-              padding: const EdgeInsets.symmetric(horizontal: 16),
+              width: isMobile ? 180 : 350,
+              height: 44,
               decoration: BoxDecoration(
                 color: const Color(0xFFF7F7F7),
                 borderRadius: BorderRadius.circular(8),
               ),
-              child: Row(
-                children: [
-                  const Icon(Icons.search, color: Color(0xFF8C8C8C), size: 22),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: TextField(
-                      decoration: InputDecoration(
-                        hintText: 'Search',
-                        hintStyle: GoogleFonts.lato(
-                          color: const Color(0xFFBFBFBF),
-                          fontSize: 16,
-                        ),
-                        border: InputBorder.none,
-                        isDense: true,
-                      ),
-                    ),
+              child: TextField(
+                decoration: InputDecoration(
+                  prefixIcon: const Icon(
+                    Icons.search,
+                    color: Color(0xFF8C8C8C),
+                    size: 20,
                   ),
-                ],
+                  hintText: 'Search',
+                  hintStyle: GoogleFonts.lato(
+                    color: const Color(0xFFBFBFBF),
+                    fontSize: 15,
+                  ),
+                  border: InputBorder.none,
+                  contentPadding: const EdgeInsets.symmetric(vertical: 10),
+                ),
               ),
             ),
             const SizedBox(width: 16),
             Container(
-              height: 48,
+              height: 44,
               padding: const EdgeInsets.symmetric(horizontal: 16),
               decoration: BoxDecoration(
                 color: const Color(0xFFF7F7F7),
@@ -208,7 +200,7 @@ class _SeatingPlanScreenState extends State<SeatingPlanScreen> {
                   Text(
                     'Filter: All',
                     style: GoogleFonts.lato(
-                      color: Colors.black,
+                      color: Colors.black87,
                       fontSize: 14,
                       fontWeight: FontWeight.w500,
                     ),
@@ -216,8 +208,8 @@ class _SeatingPlanScreenState extends State<SeatingPlanScreen> {
                   const SizedBox(width: 8),
                   const Icon(
                     Icons.keyboard_arrow_down,
-                    color: Colors.black54,
-                    size: 20,
+                    color: Colors.black45,
+                    size: 18,
                   ),
                 ],
               ),
@@ -249,14 +241,14 @@ class _SeatingPlanScreenState extends State<SeatingPlanScreen> {
                 },
                 child: Container(
                   padding: const EdgeInsets.symmetric(
-                    horizontal: 32,
-                    vertical: 12,
+                    horizontal: 36,
+                    vertical: 10,
                   ),
                   decoration: BoxDecoration(
                     color: isSelected ? Colors.white : Colors.transparent,
                     borderRadius: BorderRadius.circular(6),
                     border: isSelected
-                        ? Border.all(color: AppColors.redColor, width: 1)
+                        ? Border.all(color: AppColors.redColor, width: 1.5)
                         : null,
                   ),
                   child: Text(
@@ -266,7 +258,7 @@ class _SeatingPlanScreenState extends State<SeatingPlanScreen> {
                           ? AppColors.redColor
                           : const Color(0xFF8C8C8C),
                       fontWeight: isSelected
-                          ? FontWeight.w600
+                          ? FontWeight.bold
                           : FontWeight.w500,
                       fontSize: 16,
                     ),
@@ -276,78 +268,39 @@ class _SeatingPlanScreenState extends State<SeatingPlanScreen> {
             }),
           ),
         ),
-        if (_selectedTabIndex == 0)
+        if (_selectedTabIndex != 1)
           ElevatedButton(
             onPressed: () {
               final uniqueId = _getUniqueId();
-              if (uniqueId != null) {
+              if (uniqueId == null) return;
+              if (_selectedTabIndex == 0) {
                 TableEditDialog.show(context, uniqueId: uniqueId);
-              }
-            },
-            style: ElevatedButton.styleFrom(
-              backgroundColor: AppColors.redColor,
-              padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 20),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(8),
-              ),
-              elevation: 0,
-            ),
-            child: Text(
-              '+ Create Table',
-              style: GoogleFonts.lato(
-                color: Colors.white,
-                fontSize: 16,
-                fontWeight: FontWeight.w600,
-              ),
-            ),
-          ),
-        if (_selectedTabIndex == 2)
-          ElevatedButton(
-            onPressed: () {
-              final uniqueId = _getUniqueId();
-              if (uniqueId != null) {
+              } else if (_selectedTabIndex == 2) {
                 ZoneEditDialog.show(context, uniqueId: uniqueId);
-              }
-            },
-            style: ElevatedButton.styleFrom(
-              backgroundColor: AppColors.redColor,
-              padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 20),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(8),
-              ),
-              elevation: 0,
-            ),
-            child: Text(
-              '+ Create Zone',
-              style: GoogleFonts.lato(
-                color: Colors.white,
-                fontSize: 16,
-                fontWeight: FontWeight.w600,
-              ),
-            ),
-          ),
-        if (_selectedTabIndex == 3)
-          ElevatedButton(
-            onPressed: () {
-              final uniqueId = _getUniqueId();
-              if (uniqueId != null) {
+              } else if (_selectedTabIndex == 3) {
                 FloorEditDialog.show(context, uniqueId: uniqueId);
               }
             },
             style: ElevatedButton.styleFrom(
               backgroundColor: AppColors.redColor,
-              padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 20),
+              padding: const EdgeInsets.symmetric(horizontal: 40, vertical: 18),
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(8),
               ),
               elevation: 0,
             ),
             child: Text(
-              '+ Create Floor',
+              _selectedTabIndex == 0
+                  ? '+ Create Table'
+                  : _selectedTabIndex == 2
+                  ? '+ Create Zone'
+                  : _selectedTabIndex == 3
+                  ? '+ Create Floor'
+                  : '+ Create',
               style: GoogleFonts.lato(
                 color: Colors.white,
                 fontSize: 16,
-                fontWeight: FontWeight.w600,
+                fontWeight: FontWeight.bold,
               ),
             ),
           ),
@@ -355,7 +308,11 @@ class _SeatingPlanScreenState extends State<SeatingPlanScreen> {
     );
   }
 
-  Widget _buildSeatingTable(double width, List<SeatingPlanTableEntity> tables) {
+  Widget _buildSeatingTable(
+    double width,
+    List<SeatingPlanTableEntity> tables,
+    SeatingPlanTableFormDataEntity? formData,
+  ) {
     return Column(
       children: [
         Container(
@@ -369,15 +326,15 @@ class _SeatingPlanScreenState extends State<SeatingPlanScreen> {
           ),
           child: Row(
             children: [
-              Expanded(flex: 2, child: _buildHeaderText('Table')),
-              Expanded(flex: 2, child: _buildHeaderText('Branch')),
-              Expanded(flex: 2, child: _buildHeaderText('Floor')),
-              Expanded(flex: 2, child: _buildHeaderText('Zone')),
-              Expanded(flex: 1, child: _buildHeaderText('Capacity')),
-              Expanded(flex: 2, child: _buildHeaderText('Status')),
-              Expanded(flex: 3, child: _buildHeaderText('QR Code')),
-              Expanded(flex: 3, child: _buildHeaderText('Updated At')),
-              Expanded(flex: 2, child: _buildHeaderText('Action')),
+              Expanded(flex: 15, child: _buildHeaderText('Table')),
+              Expanded(flex: 20, child: _buildHeaderText('Branch')),
+              Expanded(flex: 20, child: _buildHeaderText('Floor')),
+              Expanded(flex: 25, child: _buildHeaderText('Zone')),
+              Expanded(flex: 15, child: _buildHeaderText('Capacity')),
+              Expanded(flex: 20, child: _buildHeaderText('Status')),
+              Expanded(flex: 35, child: _buildHeaderText('QR Code')),
+              Expanded(flex: 45, child: _buildHeaderText('Updated At')),
+              Expanded(flex: 30, child: _buildHeaderText('Action')),
             ],
           ),
         ),
@@ -392,7 +349,7 @@ class _SeatingPlanScreenState extends State<SeatingPlanScreen> {
               : ListView.builder(
                   itemCount: tables.length,
                   itemBuilder: (context, index) {
-                    return _buildDataRow(tables[index]);
+                    return _buildDataRow(tables[index], formData);
                   },
                 ),
         ),
@@ -417,11 +374,11 @@ class _SeatingPlanScreenState extends State<SeatingPlanScreen> {
               Expanded(flex: 2, child: _buildHeaderText('Branch')),
               Expanded(flex: 2, child: _buildHeaderText('Created By')),
               Expanded(flex: 2, child: _buildHeaderText('Closed By')),
-              Expanded(flex: 3, child: _buildHeaderText('Members')),
-              Expanded(flex: 2, child: _buildHeaderText('Capacity')),
+              Expanded(flex: 4, child: _buildHeaderText('Members')),
+              Expanded(flex: 2, child: _buildHeaderText('Status')),
               Expanded(flex: 3, child: _buildHeaderText('Created At')),
               Expanded(flex: 3, child: _buildHeaderText('Closed At')),
-              Expanded(flex: 2, child: _buildHeaderText('Action')),
+              Expanded(flex: 3, child: _buildHeaderText('Action')),
             ],
           ),
         ),
@@ -458,13 +415,13 @@ class _SeatingPlanScreenState extends State<SeatingPlanScreen> {
           ),
           child: Row(
             children: [
-              Expanded(flex: 3, child: _buildHeaderText('Name')),
-              Expanded(flex: 2, child: _buildHeaderText('Branch')),
-              Expanded(flex: 2, child: _buildHeaderText('Floor')),
-              Expanded(flex: 2, child: _buildHeaderText('Activation')),
+              Expanded(flex: 3, child: _buildHeaderText('Zone')),
+              Expanded(flex: 3, child: _buildHeaderText('Branch')),
+              Expanded(flex: 3, child: _buildHeaderText('Floor')),
+              Expanded(flex: 2, child: _buildHeaderText('Status')),
               Expanded(flex: 3, child: _buildHeaderText('Created At')),
               Expanded(flex: 3, child: _buildHeaderText('Updated At')),
-              Expanded(flex: 2, child: _buildHeaderText('Action')),
+              Expanded(flex: 3, child: _buildHeaderText('Action')),
             ],
           ),
         ),
@@ -501,12 +458,12 @@ class _SeatingPlanScreenState extends State<SeatingPlanScreen> {
           ),
           child: Row(
             children: [
-              Expanded(flex: 3, child: _buildHeaderText('Name')),
-              Expanded(flex: 2, child: _buildHeaderText('Branch')),
-              Expanded(flex: 2, child: _buildHeaderText('Activation')),
+              Expanded(flex: 3, child: _buildHeaderText('Floor')),
+              Expanded(flex: 3, child: _buildHeaderText('Branch')),
+              Expanded(flex: 2, child: _buildHeaderText('Status')),
               Expanded(flex: 3, child: _buildHeaderText('Created At')),
               Expanded(flex: 3, child: _buildHeaderText('Updated At')),
-              Expanded(flex: 2, child: _buildHeaderText('Action')),
+              Expanded(flex: 3, child: _buildHeaderText('Action')),
             ],
           ),
         ),
@@ -539,7 +496,7 @@ class _SeatingPlanScreenState extends State<SeatingPlanScreen> {
       child: Row(
         children: [
           Expanded(flex: 3, child: _buildRowText(floor.name)),
-          Expanded(flex: 2, child: _buildRowText(floor.branch?.name ?? '-')),
+          Expanded(flex: 3, child: _buildRowText(floor.branch?.name ?? '-')),
           Expanded(
             flex: 2,
             child: Row(
@@ -547,19 +504,21 @@ class _SeatingPlanScreenState extends State<SeatingPlanScreen> {
                 Container(
                   padding: const EdgeInsets.symmetric(
                     horizontal: 10,
-                    vertical: 6,
+                    vertical: 4,
                   ),
                   decoration: BoxDecoration(
                     color: isActive
-                        ? Colors.green.withOpacity(0.1)
-                        : const Color(0xFFFFB4B4).withOpacity(0.3),
-                    borderRadius: BorderRadius.circular(6),
+                        ? const Color(0xFFF6FFED)
+                        : const Color(0xFFFFE7E7),
+                    borderRadius: BorderRadius.circular(4),
                   ),
                   child: Text(
                     isActive ? 'Active' : 'Inactive',
                     style: GoogleFonts.lato(
-                      color: isActive ? Colors.green : AppColors.redColor,
-                      fontWeight: FontWeight.w600,
+                      color: isActive
+                          ? const Color(0xFF52C41A)
+                          : const Color(0xFFF5222D),
+                      fontWeight: FontWeight.bold,
                       fontSize: 12,
                     ),
                   ),
@@ -570,25 +529,19 @@ class _SeatingPlanScreenState extends State<SeatingPlanScreen> {
           Expanded(flex: 3, child: _buildDateTimeText(floor.createdAt ?? '-')),
           Expanded(flex: 3, child: _buildDateTimeText(floor.updatedAt ?? '-')),
           Expanded(
-            flex: 2,
+            flex: 3,
             child: Row(
-              mainAxisSize: MainAxisSize.min,
               children: [
-                GestureDetector(
-                  onTap: () {
-                    final uniqueId = _getUniqueId();
-                    if (uniqueId != null) {
-                      FloorEditDialog.show(
-                        context,
-                        uniqueId: uniqueId,
-                        floor: floor,
-                      );
-                    }
-                  },
+                Container(
+                  decoration: BoxDecoration(
+                    color: Colors.blue.withOpacity(0.1),
+                    borderRadius: BorderRadius.circular(4),
+                  ),
+                  padding: const EdgeInsets.all(6),
                   child: Icon(
-                    Icons.edit_note_rounded,
+                    Icons.edit_square,
                     color: Colors.blue[600],
-                    size: 28,
+                    size: 20,
                   ),
                 ),
                 const SizedBox(width: 8),
@@ -596,8 +549,7 @@ class _SeatingPlanScreenState extends State<SeatingPlanScreen> {
                   onTap: () => DeleteDialog.show(
                     context,
                     title: 'Delete Floor',
-                    content:
-                        'Are you sure you want to delete "${floor.name}"? This action cannot be undone.',
+                    content: 'Are you sure you want to delete "${floor.name}"?',
                     onConfirm: () {
                       final uniqueId = _getUniqueId();
                       if (uniqueId != null) {
@@ -610,10 +562,17 @@ class _SeatingPlanScreenState extends State<SeatingPlanScreen> {
                       }
                     },
                   ),
-                  child: const Icon(
-                    Icons.delete_outline_rounded,
-                    color: Color(0xFFE12601),
-                    size: 24,
+                  child: Container(
+                    decoration: BoxDecoration(
+                      color: AppColors.redColor.withOpacity(0.1),
+                      borderRadius: BorderRadius.circular(4),
+                    ),
+                    padding: const EdgeInsets.all(6),
+                    child: const Icon(
+                      Icons.delete,
+                      color: Color(0xFFE12601),
+                      size: 20,
+                    ),
                   ),
                 ),
               ],
@@ -634,8 +593,8 @@ class _SeatingPlanScreenState extends State<SeatingPlanScreen> {
       child: Row(
         children: [
           Expanded(flex: 3, child: _buildRowText(zone.name)),
-          Expanded(flex: 2, child: _buildRowText(zone.branch?.name ?? '-')),
-          Expanded(flex: 2, child: _buildRowText(zone.floor?.name ?? '-')),
+          Expanded(flex: 3, child: _buildRowText(zone.branch?.name ?? '-')),
+          Expanded(flex: 3, child: _buildRowText(zone.floor?.name ?? '-')),
           Expanded(
             flex: 2,
             child: Row(
@@ -643,19 +602,21 @@ class _SeatingPlanScreenState extends State<SeatingPlanScreen> {
                 Container(
                   padding: const EdgeInsets.symmetric(
                     horizontal: 10,
-                    vertical: 6,
+                    vertical: 4,
                   ),
                   decoration: BoxDecoration(
                     color: isActive
-                        ? Colors.green.withOpacity(0.1)
-                        : const Color(0xFFFFB4B4).withOpacity(0.3),
-                    borderRadius: BorderRadius.circular(6),
+                        ? const Color(0xFFF6FFED)
+                        : const Color(0xFFFFE7E7),
+                    borderRadius: BorderRadius.circular(4),
                   ),
                   child: Text(
                     isActive ? 'Active' : 'Inactive',
                     style: GoogleFonts.lato(
-                      color: isActive ? Colors.green : AppColors.redColor,
-                      fontWeight: FontWeight.w600,
+                      color: isActive
+                          ? const Color(0xFF52C41A)
+                          : const Color(0xFFF5222D),
+                      fontWeight: FontWeight.bold,
                       fontSize: 12,
                     ),
                   ),
@@ -666,9 +627,8 @@ class _SeatingPlanScreenState extends State<SeatingPlanScreen> {
           Expanded(flex: 3, child: _buildDateTimeText(zone.createdAt ?? '-')),
           Expanded(flex: 3, child: _buildDateTimeText(zone.updatedAt ?? '-')),
           Expanded(
-            flex: 2,
+            flex: 3,
             child: Row(
-              mainAxisSize: MainAxisSize.min,
               children: [
                 GestureDetector(
                   onTap: () {
@@ -681,10 +641,17 @@ class _SeatingPlanScreenState extends State<SeatingPlanScreen> {
                       );
                     }
                   },
-                  child: Icon(
-                    Icons.edit_note_rounded,
-                    color: Colors.blue[600],
-                    size: 28,
+                  child: Container(
+                    decoration: BoxDecoration(
+                      color: Colors.blue.withOpacity(0.1),
+                      borderRadius: BorderRadius.circular(4),
+                    ),
+                    padding: const EdgeInsets.all(6),
+                    child: Icon(
+                      Icons.edit_square,
+                      color: Colors.blue[600],
+                      size: 20,
+                    ),
                   ),
                 ),
                 const SizedBox(width: 8),
@@ -692,8 +659,7 @@ class _SeatingPlanScreenState extends State<SeatingPlanScreen> {
                   onTap: () => DeleteDialog.show(
                     context,
                     title: 'Delete Zone',
-                    content:
-                        'Are you sure you want to delete "${zone.name}"? This action cannot be undone.',
+                    content: 'Are you sure you want to delete "${zone.name}"?',
                     onConfirm: () {
                       final uniqueId = _getUniqueId();
                       if (uniqueId != null) {
@@ -706,10 +672,17 @@ class _SeatingPlanScreenState extends State<SeatingPlanScreen> {
                       }
                     },
                   ),
-                  child: const Icon(
-                    Icons.delete_outline_rounded,
-                    color: Color(0xFFE12601),
-                    size: 24,
+                  child: Container(
+                    decoration: BoxDecoration(
+                      color: AppColors.redColor.withOpacity(0.1),
+                      borderRadius: BorderRadius.circular(4),
+                    ),
+                    padding: const EdgeInsets.all(6),
+                    child: const Icon(
+                      Icons.delete,
+                      color: Color(0xFFE12601),
+                      size: 20,
+                    ),
                   ),
                 ),
               ],
@@ -733,17 +706,24 @@ class _SeatingPlanScreenState extends State<SeatingPlanScreen> {
           Expanded(flex: 2, child: _buildRowText(merge.closedBy)),
           Expanded(
             flex: 3,
-            child: Row(
-              children: merge.members.map((member) {
-                return Padding(
-                  padding: const EdgeInsets.only(right: 6.0),
-                  child: _buildMemberChip(
-                    member,
-                    const Color(0xFFFFE7BA),
-                    const Color(0xFFD48806),
-                  ),
-                );
-              }).toList(),
+            child: SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              child: Row(
+                children: List.generate(merge.members.length, (i) {
+                  return Padding(
+                    padding: const EdgeInsets.only(right: 6.0),
+                    child: _buildMemberChip(
+                      merge.members[i],
+                      i % 2 == 0
+                          ? const Color(0xFFFFE7BA)
+                          : const Color(0xFFF0F0F0),
+                      i % 2 == 0
+                          ? const Color(0xFFD48806)
+                          : const Color(0xFF8C8C8C),
+                    ),
+                  );
+                }),
+              ),
             ),
           ),
           Expanded(
@@ -752,18 +732,18 @@ class _SeatingPlanScreenState extends State<SeatingPlanScreen> {
               children: [
                 Container(
                   padding: const EdgeInsets.symmetric(
-                    horizontal: 8,
+                    horizontal: 10,
                     vertical: 4,
                   ),
                   decoration: BoxDecoration(
-                    color: const Color(0xFFFFB4B4).withOpacity(0.3),
+                    color: const Color(0xFFFFE7E7),
                     borderRadius: BorderRadius.circular(4),
                   ),
                   child: Text(
                     merge.status,
                     style: GoogleFonts.lato(
-                      color: AppColors.redColor,
-                      fontSize: 11,
+                      color: const Color(0xFFF5222D),
+                      fontSize: 12,
                       fontWeight: FontWeight.bold,
                     ),
                   ),
@@ -774,22 +754,27 @@ class _SeatingPlanScreenState extends State<SeatingPlanScreen> {
           Expanded(flex: 3, child: _buildDateTimeText(merge.createdAt)),
           Expanded(flex: 3, child: _buildDateTimeText(merge.closedAt)),
           Expanded(
-            flex: 2,
+            flex: 3,
             child: Row(
-              mainAxisSize: MainAxisSize.min,
               children: [
-                Icon(
-                  Icons.edit_note_rounded,
-                  color: Colors.blue[600],
-                  size: 28,
+                Container(
+                  decoration: BoxDecoration(
+                    color: Colors.blue.withOpacity(0.1),
+                    borderRadius: BorderRadius.circular(4),
+                  ),
+                  padding: const EdgeInsets.all(6),
+                  child: Icon(
+                    Icons.edit_square,
+                    color: Colors.blue[600],
+                    size: 20,
+                  ),
                 ),
                 const SizedBox(width: 8),
                 GestureDetector(
                   onTap: () => DeleteDialog.show(
                     context,
                     title: 'Delete Merge',
-                    content:
-                        'Are you sure you want to delete this merge? This action cannot be undone.',
+                    content: 'Are you sure you want to delete this merge?',
                     onConfirm: () {
                       final uniqueId = _getUniqueId();
                       if (uniqueId != null) {
@@ -802,10 +787,17 @@ class _SeatingPlanScreenState extends State<SeatingPlanScreen> {
                       }
                     },
                   ),
-                  child: const Icon(
-                    Icons.delete_outline_rounded,
-                    color: Color(0xFFE12601),
-                    size: 24,
+                  child: Container(
+                    decoration: BoxDecoration(
+                      color: AppColors.redColor.withOpacity(0.1),
+                      borderRadius: BorderRadius.circular(4),
+                    ),
+                    padding: const EdgeInsets.all(6),
+                    child: const Icon(
+                      Icons.delete,
+                      color: Color(0xFFE12601),
+                      size: 20,
+                    ),
                   ),
                 ),
               ],
@@ -817,24 +809,31 @@ class _SeatingPlanScreenState extends State<SeatingPlanScreen> {
   }
 
   Widget _buildDateTimeText(String dateTime) {
-    final parts = dateTime.split(' ');
-    if (parts.length < 3) return _buildRowText(dateTime);
+    if (dateTime == '-') return _buildRowText(dateTime);
+    // Format: "10 Apr 2026, 05:55 AM"
+    final commaIndex = dateTime.indexOf(',');
+    if (commaIndex == -1) return _buildRowText(dateTime);
+
+    final datePart = dateTime.substring(0, commaIndex).trim();
+    final timePart = dateTime.substring(commaIndex + 1).trim();
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisAlignment: MainAxisAlignment.center,
       children: [
         Text(
-          parts[0],
+          datePart,
           style: GoogleFonts.lato(
             color: const Color(0xFF8C8C8C),
-            fontSize: 14,
+            fontSize: 13,
             fontWeight: FontWeight.w500,
           ),
         ),
         Text(
-          '${parts[1]} ${parts[2]}',
+          timePart,
           style: GoogleFonts.lato(
             color: const Color(0xFFBFBFBF),
-            fontSize: 12,
+            fontSize: 11,
             fontWeight: FontWeight.w400,
           ),
         ),
@@ -873,7 +872,54 @@ class _SeatingPlanScreenState extends State<SeatingPlanScreen> {
     );
   }
 
-  Widget _buildDataRow(SeatingPlanTableEntity table) {
+  Widget _buildDataRow(
+    SeatingPlanTableEntity table,
+    SeatingPlanTableFormDataEntity? formData,
+  ) {
+    String status = table.status.toLowerCase();
+    Color statusBg = status == 'occupied'
+        ? const Color(0xFFFFE7E7)
+        : status == 'cleaning'
+        ? const Color(0xFFE6F7FF)
+        : const Color(0xFFF6FFED);
+    Color statusText = status == 'occupied'
+        ? const Color(0xFFF5222D)
+        : status == 'cleaning'
+        ? const Color(0xFF1890FF)
+        : const Color(0xFF52C41A);
+
+    // Initial fallbacks from the entity itself
+    String branchName = table.branch?.name ?? table.zone?.branch?.name ?? '-';
+    String floorName = table.floor?.name ?? table.zone?.floor?.name ?? '-';
+
+    // If still missing and we have formData, perform lookup by IDs
+    if (formData != null) {
+      if (branchName == '-') {
+        final bId = table.branchId ?? table.zone?.branchId;
+        if (bId != null) {
+          try {
+            branchName = formData.branches.firstWhere((b) => b.id == bId).name;
+          } catch (_) {}
+        }
+      }
+
+      if (floorName == '-') {
+        final fId = table.floorId ?? table.zone?.floorId;
+        if (fId != null) {
+          try {
+            // Search all floors in all branches
+            for (var branch in formData.branches) {
+              final floor = branch.floors.where((f) => f.id == fId);
+              if (floor.isNotEmpty) {
+                floorName = floor.first.name;
+                break;
+              }
+            }
+          } catch (_) {}
+        }
+      }
+    }
+
     return Container(
       padding: const EdgeInsets.symmetric(vertical: 20, horizontal: 24),
       decoration: const BoxDecoration(
@@ -881,38 +927,31 @@ class _SeatingPlanScreenState extends State<SeatingPlanScreen> {
       ),
       child: Row(
         children: [
-          Expanded(flex: 2, child: _buildRowText(table.name)),
-          Expanded(flex: 2, child: _buildRowText(table.branch?.name ?? '-')),
-          Expanded(flex: 2, child: _buildRowText(table.floor?.name ?? '-')),
-          Expanded(flex: 2, child: _buildRowText(table.zone?.name ?? '-')),
-          Expanded(flex: 1, child: _buildRowText(table.capacity ?? '-')),
+          Expanded(flex: 15, child: _buildRowText(table.name)),
+          Expanded(flex: 20, child: _buildRowText(branchName)),
+          Expanded(flex: 20, child: _buildRowText(floorName)),
+          Expanded(flex: 25, child: _buildRowText(table.zone?.name ?? '-')),
+          Expanded(flex: 15, child: _buildRowText(table.capacity ?? '-')),
           Expanded(
-            flex: 3,
+            flex: 20,
             child: Row(
-              mainAxisSize: MainAxisSize.min,
               children: [
                 Container(
                   padding: const EdgeInsets.symmetric(
                     horizontal: 10,
-                    vertical: 6,
+                    vertical: 4,
                   ),
                   decoration: BoxDecoration(
-                    color: table.status.toLowerCase() == 'occupied'
-                        ? const Color(0xFFFFB4B4).withOpacity(0.3)
-                        : Colors.green.withOpacity(0.1),
-                    borderRadius: BorderRadius.circular(6),
+                    color: statusBg,
+                    borderRadius: BorderRadius.circular(4),
                   ),
-                  child: FittedBox(
-                    fit: BoxFit.scaleDown,
-                    child: Text(
-                      table.status.toUpperCase(),
-                      style: GoogleFonts.lato(
-                        color: table.status.toLowerCase() == 'occupied'
-                            ? AppColors.redColor
-                            : Colors.green,
-                        fontWeight: FontWeight.w600,
-                        fontSize: 12,
-                      ),
+                  child: Text(
+                    table.status[0].toUpperCase() +
+                        table.status.substring(1).toLowerCase(),
+                    style: GoogleFonts.lato(
+                      color: statusText,
+                      fontWeight: FontWeight.bold,
+                      fontSize: 12,
                     ),
                   ),
                 ),
@@ -920,36 +959,34 @@ class _SeatingPlanScreenState extends State<SeatingPlanScreen> {
             ),
           ),
           Expanded(
-            flex: 4,
+            flex: 35,
             child: Row(
-              mainAxisSize: MainAxisSize.min,
               children: [
                 Container(
                   padding: const EdgeInsets.symmetric(
-                    horizontal: 12,
+                    horizontal: 8,
                     vertical: 6,
                   ),
                   decoration: BoxDecoration(
                     color: const Color(0xFF8C8C8C),
-                    borderRadius: BorderRadius.circular(6),
+                    borderRadius: BorderRadius.circular(4),
                   ),
                   child: Text(
                     'View Qr Code',
                     style: GoogleFonts.lato(
                       color: Colors.white,
                       fontWeight: FontWeight.w500,
-                      fontSize: 13,
+                      fontSize: 12,
                     ),
                   ),
                 ),
               ],
             ),
           ),
-          Expanded(flex: 4, child: _buildRowText(table.updatedAt ?? '-')),
+          Expanded(flex: 45, child: _buildDateTimeText(table.updatedAt ?? '-')),
           Expanded(
-            flex: 2,
+            flex: 30,
             child: Row(
-              mainAxisSize: MainAxisSize.min,
               children: [
                 GestureDetector(
                   onTap: () {
@@ -962,10 +999,17 @@ class _SeatingPlanScreenState extends State<SeatingPlanScreen> {
                       );
                     }
                   },
-                  child: Icon(
-                    Icons.edit_note_rounded,
-                    color: Colors.blue[600],
-                    size: 26,
+                  child: Container(
+                    decoration: BoxDecoration(
+                      color: Colors.blue.withOpacity(0.1),
+                      borderRadius: BorderRadius.circular(4),
+                    ),
+                    padding: const EdgeInsets.all(6),
+                    child: Icon(
+                      Icons.edit_square,
+                      color: Colors.blue[600],
+                      size: 20,
+                    ),
                   ),
                 ),
                 const SizedBox(width: 8),
@@ -973,8 +1017,7 @@ class _SeatingPlanScreenState extends State<SeatingPlanScreen> {
                   onTap: () => DeleteDialog.show(
                     context,
                     title: 'Delete Table',
-                    content:
-                        'Are you sure you want to delete "${table.name}"? This action cannot be undone.',
+                    content: 'Are you sure you want to delete "${table.name}"?',
                     onConfirm: () {
                       final uniqueId = _getUniqueId();
                       if (uniqueId != null) {
@@ -987,10 +1030,17 @@ class _SeatingPlanScreenState extends State<SeatingPlanScreen> {
                       }
                     },
                   ),
-                  child: const Icon(
-                    Icons.delete_outline_rounded,
-                    color: Color(0xFFE12601),
-                    size: 22,
+                  child: Container(
+                    decoration: BoxDecoration(
+                      color: AppColors.redColor.withOpacity(0.1),
+                      borderRadius: BorderRadius.circular(4),
+                    ),
+                    padding: const EdgeInsets.all(6),
+                    child: const Icon(
+                      Icons.delete,
+                      color: Color(0xFFE12601),
+                      size: 20,
+                    ),
                   ),
                 ),
               ],
@@ -1004,6 +1054,8 @@ class _SeatingPlanScreenState extends State<SeatingPlanScreen> {
   Widget _buildRowText(String text) {
     return Text(
       text,
+      maxLines: 1,
+      overflow: TextOverflow.ellipsis,
       style: GoogleFonts.lato(
         color: const Color(0xFF8C8C8C),
         fontSize: 15,

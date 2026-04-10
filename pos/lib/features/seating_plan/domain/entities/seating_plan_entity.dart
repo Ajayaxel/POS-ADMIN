@@ -4,8 +4,13 @@ class SeatingPlanTableEntity extends Equatable {
   final int id;
   final String name;
   final String? shape;
+  final int? shapeId;
+  final int? branchId;
+  final int? floorId;
+  final int? zoneId;
   final String? capacity;
   final String status;
+  final String? createdAt;
   final String? updatedAt;
   final SeatingPlanBranchEntity? branch;
   final SeatingPlanFloorEntity? floor;
@@ -16,8 +21,13 @@ class SeatingPlanTableEntity extends Equatable {
     required this.id,
     required this.name,
     this.shape,
+    this.shapeId,
+    this.branchId,
+    this.floorId,
+    this.zoneId,
     this.capacity,
     required this.status,
+    this.createdAt,
     this.updatedAt,
     this.branch,
     this.floor,
@@ -30,8 +40,13 @@ class SeatingPlanTableEntity extends Equatable {
     id,
     name,
     shape,
+    shapeId,
+    branchId,
+    floorId,
+    zoneId,
     capacity,
     status,
+    createdAt,
     updatedAt,
     branch,
     floor,

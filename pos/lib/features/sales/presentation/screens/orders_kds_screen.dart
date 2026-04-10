@@ -21,9 +21,7 @@ class _OrdersKdsScreenState extends State<OrdersKdsScreen> {
         children: [
           _buildHeader(),
           _buildSubHeader(),
-          Expanded(
-            child: _buildOrdersMasonryGrid(),
-          ),
+          Expanded(child: _buildOrdersMasonryGrid()),
         ],
       ),
     );
@@ -148,8 +146,18 @@ class _OrdersKdsScreenState extends State<OrdersKdsScreen> {
         decoration: BoxDecoration(
           color: isSelected ? Colors.white : Colors.transparent,
           borderRadius: BorderRadius.circular(8),
-          border: isSelected ? Border.all(color: AppColors.redColor, width: 1.5) : null,
-          boxShadow: isSelected ? [BoxShadow(color: Colors.black.withOpacity(0.08), blurRadius: 6, offset: const Offset(0, 3))] : null,
+          border: isSelected
+              ? Border.all(color: AppColors.redColor, width: 1.5)
+              : null,
+          boxShadow: isSelected
+              ? [
+                  BoxShadow(
+                    color: Colors.black.withOpacity(0.08),
+                    blurRadius: 6,
+                    offset: const Offset(0, 3),
+                  ),
+                ]
+              : null,
         ),
         child: Text(
           label,
@@ -172,8 +180,18 @@ class _OrdersKdsScreenState extends State<OrdersKdsScreen> {
         decoration: BoxDecoration(
           color: isSelected ? Colors.white : Colors.transparent,
           borderRadius: BorderRadius.circular(8),
-          border: isSelected ? Border.all(color: AppColors.redColor, width: 1.5) : null,
-          boxShadow: isSelected ? [BoxShadow(color: Colors.black.withOpacity(0.08), blurRadius: 6, offset: const Offset(0, 3))] : null,
+          border: isSelected
+              ? Border.all(color: AppColors.redColor, width: 1.5)
+              : null,
+          boxShadow: isSelected
+              ? [
+                  BoxShadow(
+                    color: Colors.black.withOpacity(0.08),
+                    blurRadius: 6,
+                    offset: const Offset(0, 3),
+                  ),
+                ]
+              : null,
         ),
         child: Text(
           label,
@@ -195,11 +213,19 @@ class _OrdersKdsScreenState extends State<OrdersKdsScreen> {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(Icons.receipt_long_outlined, size: 64, color: Colors.grey[300]),
+            Icon(
+              Icons.receipt_long_outlined,
+              size: 64,
+              color: Colors.grey[300],
+            ),
             const SizedBox(height: 16),
             Text(
               'No $_selectedTab Orders Found',
-              style: GoogleFonts.lato(fontSize: 18, color: Colors.grey, fontWeight: FontWeight.w600),
+              style: GoogleFonts.lato(
+                fontSize: 18,
+                color: Colors.grey,
+                fontWeight: FontWeight.w600,
+              ),
             ),
           ],
         ),
@@ -227,7 +253,7 @@ class _OrdersKdsScreenState extends State<OrdersKdsScreen> {
 
   List<_OrderData> _getFilteredOrders() {
     List<_OrderData> allOrders = _getDummyOrders();
-    
+
     // Filter by Order Type (Dine in / Delivery)
     List<_OrderData> typeFiltered = allOrders.where((o) {
       if (_orderType == 'Dine in') {
@@ -335,17 +361,28 @@ class _OrdersKdsScreenState extends State<OrdersKdsScreen> {
                   style: GoogleFonts.lato(
                     fontWeight: FontWeight.w700,
                     fontSize: 13,
-                    color: order.isCompleted ? const Color(0xFF52C41A) : (order.status == 'Cooking' ? Colors.black54 : Colors.orange),
+                    color: order.isCompleted
+                        ? const Color(0xFF52C41A)
+                        : (order.status == 'Cooking'
+                              ? Colors.black54
+                              : Colors.orange),
                   ),
                 ),
               ],
             ),
           ),
-          const Divider(height: 1, color: Color(0xFFEEEEEE), indent: 16, endIndent: 16),
+          const Divider(
+            height: 1,
+            color: Color(0xFFEEEEEE),
+            indent: 16,
+            endIndent: 16,
+          ),
           Padding(
             padding: const EdgeInsets.all(16),
             child: Column(
-              children: order.items.map((item) => _buildOrderItem(item)).toList(),
+              children: order.items
+                  .map((item) => _buildOrderItem(item))
+                  .toList(),
             ),
           ),
           Padding(
@@ -354,10 +391,14 @@ class _OrdersKdsScreenState extends State<OrdersKdsScreen> {
               width: double.infinity,
               height: 48,
               decoration: BoxDecoration(
-                color: order.isCompleted ? const Color(0xFFD9F7BE) : Colors.white,
+                color: order.isCompleted
+                    ? const Color(0xFFD9F7BE)
+                    : Colors.white,
                 borderRadius: BorderRadius.circular(12),
                 border: Border.all(
-                  color: order.isCompleted ? const Color(0xFF52C41A) : AppColors.redColor,
+                  color: order.isCompleted
+                      ? const Color(0xFF52C41A)
+                      : AppColors.redColor,
                   width: 1.2,
                 ),
               ),
@@ -365,7 +406,9 @@ class _OrdersKdsScreenState extends State<OrdersKdsScreen> {
               child: Text(
                 order.action,
                 style: GoogleFonts.lato(
-                  color: order.isCompleted ? const Color(0xFF389E0D) : AppColors.redColor,
+                  color: order.isCompleted
+                      ? const Color(0xFF389E0D)
+                      : AppColors.redColor,
                   fontWeight: FontWeight.w800,
                   fontSize: 15,
                 ),
@@ -510,9 +553,7 @@ class _OrdersKdsScreenState extends State<OrdersKdsScreen> {
         time: '01:55 pm',
         type: 'Table - 0009',
         status: 'Pending',
-        items: [
-          _OrderItem(qty: 1, name: 'Steak', note: 'Rare'),
-        ],
+        items: [_OrderItem(qty: 1, name: 'Steak', note: 'Rare')],
         action: 'Start Cooking',
         icon: Icons.soup_kitchen,
       ),
@@ -521,9 +562,7 @@ class _OrdersKdsScreenState extends State<OrdersKdsScreen> {
         time: '02:00 pm',
         type: 'Delivery',
         status: 'Completed',
-        items: [
-          _OrderItem(qty: 3, name: 'Coke'),
-        ],
+        items: [_OrderItem(qty: 3, name: 'Coke')],
         action: 'Completed',
         isCompleted: true,
         icon: Icons.local_shipping,

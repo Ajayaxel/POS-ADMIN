@@ -1,130 +1,73 @@
 import 'package:equatable/equatable.dart';
 import 'package:pos/features/seating_plan/domain/entities/seating_plan_entity.dart';
+import 'package:pos/features/seating_plan/domain/entities/pos_general_data_entity.dart';
+import 'package:pos/features/seating_plan/domain/entities/pos_category_item_entity.dart';
+import 'package:pos/features/seating_plan/domain/entities/pos_order_list_entity.dart';
 
-abstract class SeatingPlanState extends Equatable {
-  const SeatingPlanState();
+enum SeatingPlanStatus { initial, loading, loaded, error, actionSuccess }
 
-  @override
-  List<Object?> get props => [];
-}
-
-class SeatingPlanInitial extends SeatingPlanState {}
-
-class SeatingPlanLoading extends SeatingPlanState {}
-
-class SeatingPlanTablesLoaded extends SeatingPlanState {
+class SeatingPlanState extends Equatable {
+  final SeatingPlanStatus status;
   final List<SeatingPlanTableEntity> tables;
-
-  const SeatingPlanTablesLoaded({required this.tables});
-
-  @override
-  List<Object?> get props => [tables];
-}
-
-class SeatingPlanZonesLoaded extends SeatingPlanState {
+  final SeatingPlanTableFormDataEntity? formData;
   final List<SeatingPlanZoneEntity> zones;
-
-  const SeatingPlanZonesLoaded({required this.zones});
-
-  @override
-  List<Object?> get props => [zones];
-}
-
-class SeatingPlanFloorsLoaded extends SeatingPlanState {
   final List<SeatingPlanFloorEntity> floors;
-
-  const SeatingPlanFloorsLoaded({required this.floors});
-
-  @override
-  List<Object?> get props => [floors];
-}
-
-class SeatingPlanDeleteSuccess extends SeatingPlanState {
-  final String message;
-
-  const SeatingPlanDeleteSuccess({required this.message});
-
-  @override
-  List<Object?> get props => [message];
-}
-
-class SeatingPlanError extends SeatingPlanState {
-  final String message;
-
-  const SeatingPlanError({required this.message});
-
-  @override
-  List<Object?> get props => [message];
-}
-
-class SeatingPlanTableUpdateSuccess extends SeatingPlanState {
-  final String message;
-
-  const SeatingPlanTableUpdateSuccess({required this.message});
-
-  @override
-  List<Object?> get props => [message];
-}
-
-class SeatingPlanTableFormDataLoaded extends SeatingPlanState {
-  final SeatingPlanTableFormDataEntity formData;
-
-  const SeatingPlanTableFormDataLoaded({required this.formData});
-
-  @override
-  List<Object?> get props => [formData];
-}
-
-class SeatingPlanMergesLoaded extends SeatingPlanState {
   final List<SeatingPlanMergeEntity> merges;
+  final PosGeneralDataEntity? generalData;
+  final List<PosCategoryWithItemsEntity> posCategories;
+  final PosOrderListEntity? posOrders;
+  final String? message;
 
-  const SeatingPlanMergesLoaded({required this.merges});
+  const SeatingPlanState({
+    this.status = SeatingPlanStatus.initial,
+    this.tables = const [],
+    this.formData,
+    this.zones = const [],
+    this.floors = const [],
+    this.merges = const [],
+    this.generalData,
+    this.posCategories = const [],
+    this.posOrders,
+    this.message,
+  });
 
-  @override
-  List<Object?> get props => [merges];
-}
-
-class SeatingPlanZoneActionSuccess extends SeatingPlanState {
-  final String message;
-
-  const SeatingPlanZoneActionSuccess({required this.message});
-
-  @override
-  List<Object?> get props => [message];
-}
-
-class SeatingPlanZoneFormDataLoaded extends SeatingPlanState {
-  final SeatingPlanTableFormDataEntity formData;
-
-  const SeatingPlanZoneFormDataLoaded({required this.formData});
-
-  @override
-  List<Object?> get props => [formData];
-}
-
-class SeatingPlanFloorActionSuccess extends SeatingPlanState {
-  final String message;
-
-  const SeatingPlanFloorActionSuccess({required this.message});
-
-  @override
-  List<Object?> get props => [message];
-}
-
-class SeatingPlanFloorFormDataLoaded extends SeatingPlanState {
-  final SeatingPlanTableFormDataEntity formData;
-
-  const SeatingPlanFloorFormDataLoaded({required this.formData});
-
-  @override
-  List<Object?> get props => [formData];
-}
-
-class SeatingPlanTableActionSuccess extends SeatingPlanState {
-  final String message;
-
-  const SeatingPlanTableActionSuccess({required this.message});
+  SeatingPlanState copyWith({
+    SeatingPlanStatus? status,
+    List<SeatingPlanTableEntity>? tables,
+    SeatingPlanTableFormDataEntity? formData,
+    List<SeatingPlanZoneEntity>? zones,
+    List<SeatingPlanFloorEntity>? floors,
+    List<SeatingPlanMergeEntity>? merges,
+    PosGeneralDataEntity? generalData,
+    List<PosCategoryWithItemsEntity>? posCategories,
+    PosOrderListEntity? posOrders,
+    String? message,
+  }) {
+    return SeatingPlanState(
+      status: status ?? this.status,
+      tables: tables ?? this.tables,
+      formData: formData ?? this.formData,
+      zones: zones ?? this.zones,
+      floors: floors ?? this.floors,
+      merges: merges ?? this.merges,
+      generalData: generalData ?? this.generalData,
+      posCategories: posCategories ?? this.posCategories,
+      posOrders: posOrders ?? this.posOrders,
+      message: message ?? this.message,
+    );
+  }
 
   @override
-  List<Object?> get props => [message];
+  List<Object?> get props => [
+    status,
+    tables,
+    formData,
+    zones,
+    floors,
+    merges,
+    generalData,
+    posCategories,
+    posOrders,
+    message,
+  ];
 }

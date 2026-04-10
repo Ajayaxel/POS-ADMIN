@@ -5,8 +5,13 @@ class SeatingPlanTableModel extends SeatingPlanTableEntity {
     required super.id,
     required super.name,
     super.shape,
+    super.shapeId,
+    super.branchId,
+    super.floorId,
+    super.zoneId,
     super.capacity,
     required super.status,
+    super.createdAt,
     super.updatedAt,
     super.branch,
     super.floor,
@@ -19,8 +24,13 @@ class SeatingPlanTableModel extends SeatingPlanTableEntity {
       id: json['id'],
       name: json['name'],
       shape: json['shape'],
+      shapeId: json['shape_id'],
+      branchId: json['branch_id'],
+      floorId: json['floor_id'],
+      zoneId: json['zone_id'],
       capacity: json['capacity']?.toString(),
       status: json['status'] ?? 'available',
+      createdAt: json['created_at'],
       updatedAt: json['updated_at'],
       branch: json['branch'] != null
           ? SeatingPlanBranchModel.fromJson(json['branch'])
@@ -131,7 +141,9 @@ class SeatingPlanBranchFormDataModel extends SeatingPlanBranchFormDataEntity {
       address: json['address'],
       floors:
           (json['floors'] as List?)
-              ?.map((e) => SeatingPlanFloorFormDataModel.fromJson(e))
+              ?.map<SeatingPlanFloorFormDataEntity>(
+                (e) => SeatingPlanFloorFormDataModel.fromJson(e),
+              )
               .toList() ??
           [],
     );
@@ -155,7 +167,9 @@ class SeatingPlanFloorFormDataModel extends SeatingPlanFloorFormDataEntity {
       isActive: json['is_active'],
       zones:
           (json['zones'] as List?)
-              ?.map((e) => SeatingPlanZoneFormDataModel.fromJson(e))
+              ?.map<SeatingPlanZoneFormDataEntity>(
+                (e) => SeatingPlanZoneFormDataModel.fromJson(e),
+              )
               .toList() ??
           [],
     );
@@ -217,17 +231,23 @@ class SeatingPlanTableFormDataModel extends SeatingPlanTableFormDataEntity {
     return SeatingPlanTableFormDataModel(
       branches:
           (json['branches'] as List?)
-              ?.map((e) => SeatingPlanBranchFormDataModel.fromJson(e))
+              ?.map<SeatingPlanBranchFormDataEntity>(
+                (e) => SeatingPlanBranchFormDataModel.fromJson(e),
+              )
               .toList() ??
           [],
       shapes:
           (json['shapes'] as List?)
-              ?.map((e) => SeatingPlanShapeModel.fromJson(e))
+              ?.map<SeatingPlanShapeEntity>(
+                (e) => SeatingPlanShapeModel.fromJson(e),
+              )
               .toList() ??
           [],
       statuses:
           (json['statuses'] as List?)
-              ?.map((e) => SeatingPlanStatusModel.fromJson(e))
+              ?.map<SeatingPlanStatusEntity>(
+                (e) => SeatingPlanStatusModel.fromJson(e),
+              )
               .toList() ??
           [],
     );

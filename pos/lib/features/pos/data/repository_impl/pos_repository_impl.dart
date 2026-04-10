@@ -65,7 +65,10 @@ class PosRepositoryImpl implements PosRepository {
   }
 
   @override
-  Future<SessionDetailEntity> getSessionDetails(String uniqueId, int sessionId) {
+  Future<SessionDetailEntity> getSessionDetails(
+    String uniqueId,
+    int sessionId,
+  ) {
     return remoteDataSource.getSessionDetails(uniqueId, sessionId);
   }
 }

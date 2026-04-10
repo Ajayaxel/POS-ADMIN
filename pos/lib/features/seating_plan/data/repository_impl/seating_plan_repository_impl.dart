@@ -1,11 +1,47 @@
 import 'package:pos/features/seating_plan/data/datasource/seating_plan_remote_datasource.dart';
 import 'package:pos/features/seating_plan/domain/entities/seating_plan_entity.dart';
+import 'package:pos/features/seating_plan/domain/entities/pos_general_data_entity.dart';
+import 'package:pos/features/seating_plan/domain/entities/pos_category_item_entity.dart';
+import 'package:pos/features/seating_plan/domain/entities/pos_order_list_entity.dart';
 import 'package:pos/features/seating_plan/domain/repository/seating_plan_repository.dart';
 
 class SeatingPlanRepositoryImpl implements SeatingPlanRepository {
   final SeatingPlanRemoteDataSource remoteDataSource;
 
   SeatingPlanRepositoryImpl({required this.remoteDataSource});
+
+  @override
+  Future<List<PosCategoryWithItemsEntity>> getPosCategoriesWithItems({
+    required String uniqueId,
+    required int menuId,
+  }) async {
+    return await remoteDataSource.getPosCategoriesWithItems(
+      uniqueId: uniqueId,
+      menuId: menuId,
+    );
+  }
+
+  @override
+  Future<PosOrderListEntity> getPosOrdersByBranch({
+    required String uniqueId,
+    required int branchId,
+  }) async {
+    return await remoteDataSource.getPosOrdersByBranch(
+      uniqueId: uniqueId,
+      branchId: branchId,
+    );
+  }
+
+  @override
+  Future<List<SeatingPlanTableEntity>> getTablesByBranch({
+    required String uniqueId,
+    required int branchId,
+  }) async {
+    return await remoteDataSource.getTablesByBranch(
+      uniqueId: uniqueId,
+      branchId: branchId,
+    );
+  }
 
   @override
   Future<List<SeatingPlanTableEntity>> getTables({
@@ -149,5 +185,16 @@ class SeatingPlanRepositoryImpl implements SeatingPlanRepository {
     required Map<String, dynamic> data,
   }) async {
     return await remoteDataSource.createTable(uniqueId: uniqueId, data: data);
+  }
+
+  @override
+  Future<PosGeneralDataEntity> getPosGeneralData({
+    required String uniqueId,
+    required int branchId,
+  }) async {
+    return await remoteDataSource.getPosGeneralData(
+      uniqueId: uniqueId,
+      branchId: branchId,
+    );
   }
 }

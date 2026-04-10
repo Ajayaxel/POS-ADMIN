@@ -124,10 +124,12 @@ class _DiscountsScreenState extends State<DiscountsScreen> {
       _selectedProductIds = List<int>.from(discount.productId ?? []);
       _typeValue = discount.type ?? 'bill_wise';
       _typeLabel = _typeValue == 'bill_wise' ? 'Bill Wise' : 'Product Wise';
-      _startDate =
-          discount.startDate != null ? DateTime.parse(discount.startDate!) : null;
-      _endDate =
-          discount.endDate != null ? DateTime.parse(discount.endDate!) : null;
+      _startDate = discount.startDate != null
+          ? DateTime.parse(discount.startDate!)
+          : null;
+      _endDate = discount.endDate != null
+          ? DateTime.parse(discount.endDate!)
+          : null;
     });
   }
 
@@ -423,10 +425,10 @@ class _DiscountsScreenState extends State<DiscountsScreen> {
               value: _selectedBranchIds.isEmpty
                   ? null
                   : _formData?.branches
-                          .where((b) => _selectedBranchIds.contains(b.id))
-                          .map((b) => b.name)
-                          .join(', ') ??
-                      'Selected ${_selectedBranchIds.length}',
+                            .where((b) => _selectedBranchIds.contains(b.id))
+                            .map((b) => b.name)
+                            .join(', ') ??
+                        'Selected ${_selectedBranchIds.length}',
               onTap: _showBranchSelector,
             ),
             const SizedBox(height: 16),
@@ -630,9 +632,11 @@ class _DiscountsScreenState extends State<DiscountsScreen> {
                     value: _selectedOrderTypes.isEmpty
                         ? null
                         : _formData?.orderTypes
-                            .where((t) => _selectedOrderTypes.contains(t.value))
-                            .map((t) => t.name)
-                            .join(', '),
+                              .where(
+                                (t) => _selectedOrderTypes.contains(t.value),
+                              )
+                              .map((t) => t.name)
+                              .join(', '),
                     onTap: _showOrderTypeSelector,
                   ),
                 ),
@@ -643,9 +647,11 @@ class _DiscountsScreenState extends State<DiscountsScreen> {
                     value: _selectedAvailableDays.isEmpty
                         ? null
                         : _formData?.availableDays
-                            .where((d) => _selectedAvailableDays.contains(d.value))
-                            .map((d) => d.name)
-                            .join(', '),
+                              .where(
+                                (d) => _selectedAvailableDays.contains(d.value),
+                              )
+                              .map((d) => d.name)
+                              .join(', '),
                     onTap: _showDaysSelector,
                   ),
                 ),
@@ -660,10 +666,12 @@ class _DiscountsScreenState extends State<DiscountsScreen> {
                     value: _selectedCategoryIds.isEmpty
                         ? null
                         : _formData?.categories
-                                .where((c) => _selectedCategoryIds.contains(c.id))
-                                .map((c) => c.name)
-                                .join(', ') ??
-                            'Selected ${_selectedCategoryIds.length}',
+                                  .where(
+                                    (c) => _selectedCategoryIds.contains(c.id),
+                                  )
+                                  .map((c) => c.name)
+                                  .join(', ') ??
+                              'Selected ${_selectedCategoryIds.length}',
                     onTap: _showCategorySelector,
                   ),
                 ),
@@ -674,10 +682,12 @@ class _DiscountsScreenState extends State<DiscountsScreen> {
                     value: _selectedProductIds.isEmpty
                         ? null
                         : _formData?.products
-                                .where((p) => _selectedProductIds.contains(p.id))
-                                .map((p) => p.name)
-                                .join(', ') ??
-                            'Selected ${_selectedProductIds.length}',
+                                  .where(
+                                    (p) => _selectedProductIds.contains(p.id),
+                                  )
+                                  .map((p) => p.name)
+                                  .join(', ') ??
+                              'Selected ${_selectedProductIds.length}',
                     onTap: _showProductSelector,
                   ),
                 ),
@@ -713,8 +723,12 @@ class _DiscountsScreenState extends State<DiscountsScreen> {
       'max_discount': double.tryParse(_maxDiscountController.text),
       'min_spend': double.tryParse(_minSpendController.text),
       'max_spend': double.tryParse(_maxSpendController.text),
-      'start_date': _startDate != null ? DateFormat('yyyy-MM-dd').format(_startDate!) : null,
-      'end_date': _endDate != null ? DateFormat('yyyy-MM-dd').format(_endDate!) : null,
+      'start_date': _startDate != null
+          ? DateFormat('yyyy-MM-dd').format(_startDate!)
+          : null,
+      'end_date': _endDate != null
+          ? DateFormat('yyyy-MM-dd').format(_endDate!)
+          : null,
       'usage_limit': int.tryParse(_usageLimitController.text),
       'per_customer_limit': int.tryParse(_perCustomerLimitController.text),
       'order_type': _selectedOrderTypes,
@@ -726,10 +740,7 @@ class _DiscountsScreenState extends State<DiscountsScreen> {
 
     if (_editingDiscount == null) {
       context.read<DiscountsBloc>().add(
-        CreateDiscountRequested(
-          uniqueId: uniqueId,
-          body: body,
-        ),
+        CreateDiscountRequested(uniqueId: uniqueId, body: body),
       );
     } else {
       context.read<DiscountsBloc>().add(
@@ -769,7 +780,11 @@ class _DiscountsScreenState extends State<DiscountsScreen> {
     );
   }
 
-  Widget _buildDropdownField(String hint, {String? value, VoidCallback? onTap}) {
+  Widget _buildDropdownField(
+    String hint, {
+    String? value,
+    VoidCallback? onTap,
+  }) {
     return InkWell(
       onTap: onTap,
       child: Container(
@@ -836,39 +851,41 @@ class _DiscountsScreenState extends State<DiscountsScreen> {
     showDialog(
       context: context,
       builder: (context) {
-        return StatefulBuilder(builder: (context, setDialogState) {
-          return AlertDialog(
-            title: const Text('Select Branches'),
-            content: SizedBox(
-              width: 300,
-              child: ListView(
-                shrinkWrap: true,
-                children: _formData!.branches.map((branch) {
-                  return CheckboxListTile(
-                    title: Text(branch.name),
-                    value: _selectedBranchIds.contains(branch.id),
-                    onChanged: (val) {
-                      setDialogState(() {
-                        if (val == true) {
-                          _selectedBranchIds.add(branch.id);
-                        } else {
-                          _selectedBranchIds.remove(branch.id);
-                        }
-                      });
-                      setState(() {});
-                    },
-                  );
-                }).toList(),
+        return StatefulBuilder(
+          builder: (context, setDialogState) {
+            return AlertDialog(
+              title: const Text('Select Branches'),
+              content: SizedBox(
+                width: 300,
+                child: ListView(
+                  shrinkWrap: true,
+                  children: _formData!.branches.map((branch) {
+                    return CheckboxListTile(
+                      title: Text(branch.name),
+                      value: _selectedBranchIds.contains(branch.id),
+                      onChanged: (val) {
+                        setDialogState(() {
+                          if (val == true) {
+                            _selectedBranchIds.add(branch.id);
+                          } else {
+                            _selectedBranchIds.remove(branch.id);
+                          }
+                        });
+                        setState(() {});
+                      },
+                    );
+                  }).toList(),
+                ),
               ),
-            ),
-            actions: [
-              TextButton(
-                onPressed: () => Navigator.pop(context),
-                child: const Text('Done'),
-              ),
-            ],
-          );
-        });
+              actions: [
+                TextButton(
+                  onPressed: () => Navigator.pop(context),
+                  child: const Text('Done'),
+                ),
+              ],
+            );
+          },
+        );
       },
     );
   }
@@ -944,39 +961,41 @@ class _DiscountsScreenState extends State<DiscountsScreen> {
     showDialog(
       context: context,
       builder: (context) {
-        return StatefulBuilder(builder: (context, setDialogState) {
-          return AlertDialog(
-            title: const Text('Select Order Types'),
-            content: SizedBox(
-              width: 300,
-              child: ListView(
-                shrinkWrap: true,
-                children: _formData!.orderTypes.map((type) {
-                  return CheckboxListTile(
-                    title: Text(type.name),
-                    value: _selectedOrderTypes.contains(type.value),
-                    onChanged: (val) {
-                      setDialogState(() {
-                        if (val == true) {
-                          _selectedOrderTypes.add(type.value);
-                        } else {
-                          _selectedOrderTypes.remove(type.value);
-                        }
-                      });
-                      setState(() {});
-                    },
-                  );
-                }).toList(),
+        return StatefulBuilder(
+          builder: (context, setDialogState) {
+            return AlertDialog(
+              title: const Text('Select Order Types'),
+              content: SizedBox(
+                width: 300,
+                child: ListView(
+                  shrinkWrap: true,
+                  children: _formData!.orderTypes.map((type) {
+                    return CheckboxListTile(
+                      title: Text(type.name),
+                      value: _selectedOrderTypes.contains(type.value),
+                      onChanged: (val) {
+                        setDialogState(() {
+                          if (val == true) {
+                            _selectedOrderTypes.add(type.value);
+                          } else {
+                            _selectedOrderTypes.remove(type.value);
+                          }
+                        });
+                        setState(() {});
+                      },
+                    );
+                  }).toList(),
+                ),
               ),
-            ),
-            actions: [
-              TextButton(
-                onPressed: () => Navigator.pop(context),
-                child: const Text('Done'),
-              ),
-            ],
-          );
-        });
+              actions: [
+                TextButton(
+                  onPressed: () => Navigator.pop(context),
+                  child: const Text('Done'),
+                ),
+              ],
+            );
+          },
+        );
       },
     );
   }
@@ -986,39 +1005,41 @@ class _DiscountsScreenState extends State<DiscountsScreen> {
     showDialog(
       context: context,
       builder: (context) {
-        return StatefulBuilder(builder: (context, setDialogState) {
-          return AlertDialog(
-            title: const Text('Select Days'),
-            content: SizedBox(
-              width: 300,
-              child: ListView(
-                shrinkWrap: true,
-                children: _formData!.availableDays.map((day) {
-                  return CheckboxListTile(
-                    title: Text(day.name),
-                    value: _selectedAvailableDays.contains(day.value),
-                    onChanged: (val) {
-                      setDialogState(() {
-                        if (val == true) {
-                          _selectedAvailableDays.add(day.value);
-                        } else {
-                          _selectedAvailableDays.remove(day.value);
-                        }
-                      });
-                      setState(() {});
-                    },
-                  );
-                }).toList(),
+        return StatefulBuilder(
+          builder: (context, setDialogState) {
+            return AlertDialog(
+              title: const Text('Select Days'),
+              content: SizedBox(
+                width: 300,
+                child: ListView(
+                  shrinkWrap: true,
+                  children: _formData!.availableDays.map((day) {
+                    return CheckboxListTile(
+                      title: Text(day.name),
+                      value: _selectedAvailableDays.contains(day.value),
+                      onChanged: (val) {
+                        setDialogState(() {
+                          if (val == true) {
+                            _selectedAvailableDays.add(day.value);
+                          } else {
+                            _selectedAvailableDays.remove(day.value);
+                          }
+                        });
+                        setState(() {});
+                      },
+                    );
+                  }).toList(),
+                ),
               ),
-            ),
-            actions: [
-              TextButton(
-                onPressed: () => Navigator.pop(context),
-                child: const Text('Done'),
-              ),
-            ],
-          );
-        });
+              actions: [
+                TextButton(
+                  onPressed: () => Navigator.pop(context),
+                  child: const Text('Done'),
+                ),
+              ],
+            );
+          },
+        );
       },
     );
   }
@@ -1028,39 +1049,41 @@ class _DiscountsScreenState extends State<DiscountsScreen> {
     showDialog(
       context: context,
       builder: (context) {
-        return StatefulBuilder(builder: (context, setDialogState) {
-          return AlertDialog(
-            title: const Text('Select Categories'),
-            content: SizedBox(
-              width: 300,
-              child: ListView(
-                shrinkWrap: true,
-                children: _formData!.categories.map((cat) {
-                  return CheckboxListTile(
-                    title: Text(cat.name),
-                    value: _selectedCategoryIds.contains(cat.id),
-                    onChanged: (val) {
-                      setDialogState(() {
-                        if (val == true) {
-                          _selectedCategoryIds.add(cat.id);
-                        } else {
-                          _selectedCategoryIds.remove(cat.id);
-                        }
-                      });
-                      setState(() {});
-                    },
-                  );
-                }).toList(),
+        return StatefulBuilder(
+          builder: (context, setDialogState) {
+            return AlertDialog(
+              title: const Text('Select Categories'),
+              content: SizedBox(
+                width: 300,
+                child: ListView(
+                  shrinkWrap: true,
+                  children: _formData!.categories.map((cat) {
+                    return CheckboxListTile(
+                      title: Text(cat.name),
+                      value: _selectedCategoryIds.contains(cat.id),
+                      onChanged: (val) {
+                        setDialogState(() {
+                          if (val == true) {
+                            _selectedCategoryIds.add(cat.id);
+                          } else {
+                            _selectedCategoryIds.remove(cat.id);
+                          }
+                        });
+                        setState(() {});
+                      },
+                    );
+                  }).toList(),
+                ),
               ),
-            ),
-            actions: [
-              TextButton(
-                onPressed: () => Navigator.pop(context),
-                child: const Text('Done'),
-              ),
-            ],
-          );
-        });
+              actions: [
+                TextButton(
+                  onPressed: () => Navigator.pop(context),
+                  child: const Text('Done'),
+                ),
+              ],
+            );
+          },
+        );
       },
     );
   }
@@ -1070,39 +1093,41 @@ class _DiscountsScreenState extends State<DiscountsScreen> {
     showDialog(
       context: context,
       builder: (context) {
-        return StatefulBuilder(builder: (context, setDialogState) {
-          return AlertDialog(
-            title: const Text('Select Products'),
-            content: SizedBox(
-              width: 300,
-              child: ListView(
-                shrinkWrap: true,
-                children: _formData!.products.map((p) {
-                  return CheckboxListTile(
-                    title: Text(p.name),
-                    value: _selectedProductIds.contains(p.id),
-                    onChanged: (val) {
-                      setDialogState(() {
-                        if (val == true) {
-                          _selectedProductIds.add(p.id);
-                        } else {
-                          _selectedProductIds.remove(p.id);
-                        }
-                      });
-                      setState(() {});
-                    },
-                  );
-                }).toList(),
+        return StatefulBuilder(
+          builder: (context, setDialogState) {
+            return AlertDialog(
+              title: const Text('Select Products'),
+              content: SizedBox(
+                width: 300,
+                child: ListView(
+                  shrinkWrap: true,
+                  children: _formData!.products.map((p) {
+                    return CheckboxListTile(
+                      title: Text(p.name),
+                      value: _selectedProductIds.contains(p.id),
+                      onChanged: (val) {
+                        setDialogState(() {
+                          if (val == true) {
+                            _selectedProductIds.add(p.id);
+                          } else {
+                            _selectedProductIds.remove(p.id);
+                          }
+                        });
+                        setState(() {});
+                      },
+                    );
+                  }).toList(),
+                ),
               ),
-            ),
-            actions: [
-              TextButton(
-                onPressed: () => Navigator.pop(context),
-                child: const Text('Done'),
-              ),
-            ],
-          );
-        });
+              actions: [
+                TextButton(
+                  onPressed: () => Navigator.pop(context),
+                  child: const Text('Done'),
+                ),
+              ],
+            );
+          },
+        );
       },
     );
   }

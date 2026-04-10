@@ -2,6 +2,10 @@ import 'package:dio/dio.dart';
 import 'package:pos/core/error/exceptions.dart';
 import 'package:pos/core/network/api_constants.dart';
 import 'package:pos/features/seating_plan/data/models/seating_plan_model.dart';
+import 'package:pos/features/seating_plan/data/models/pos_general_data_model.dart';
+
+import 'package:pos/features/seating_plan/data/models/pos_category_item_model.dart';
+import 'package:pos/features/seating_plan/data/models/pos_order_list_model.dart';
 
 abstract class SeatingPlanRemoteDataSource {
   Future<List<SeatingPlanTableModel>> getTables(String uniqueId);
@@ -42,6 +46,22 @@ abstract class SeatingPlanRemoteDataSource {
     required String uniqueId,
     required Map<String, dynamic> data,
   });
+  Future<List<SeatingPlanTableModel>> getTablesByBranch({
+    required String uniqueId,
+    required int branchId,
+  });
+  Future<PosGeneralDataModel> getPosGeneralData({
+    required String uniqueId,
+    required int branchId,
+  });
+  Future<List<PosCategoryWithItemsModel>> getPosCategoriesWithItems({
+    required String uniqueId,
+    required int menuId,
+  });
+  Future<PosOrderListModel> getPosOrdersByBranch({
+    required String uniqueId,
+    required int branchId,
+  });
 }
 
 class SeatingPlanRemoteDataSourceImpl implements SeatingPlanRemoteDataSource {
@@ -63,6 +83,45 @@ class SeatingPlanRemoteDataSourceImpl implements SeatingPlanRemoteDataSource {
       if (response.statusCode != 200 && response.statusCode != 201) {
         throw ServerException(
           message: response.data['message'] ?? 'Failed to create table',
+          statusCode: response.statusCode,
+        );
+      }
+    } on DioException catch (e) {
+      throw ServerException(
+        message: e.response?.data['message'] ?? 'Network error',
+        statusCode: e.response?.statusCode,
+      );
+    } catch (e) {
+      if (e is ServerException) rethrow;
+      throw UnknownException(e.toString());
+    }
+  }
+
+  @override
+  Future<List<SeatingPlanTableModel>> getTablesByBranch({
+    required String uniqueId,
+    required int branchId,
+  }) async {
+    try {
+      final response = await dio.get(
+        '${ApiConstants.baseUrl}/api/$uniqueId/admin/pos-view/tables-by-branch',
+        queryParameters: {'branch_id': branchId},
+      );
+
+      if (response.statusCode == 200) {
+        final data = response.data;
+        if (data['status'] == true) {
+          return (data['data'] as List)
+              .map((item) => SeatingPlanTableModel.fromJson(item))
+              .toList();
+        } else {
+          throw ServerException(
+            message: data['message'] ?? 'Failed to fetch branch tables',
+          );
+        }
+      } else {
+        throw ServerException(
+          message: 'Server error',
           statusCode: response.statusCode,
         );
       }
@@ -545,6 +604,119 @@ class SeatingPlanRemoteDataSourceImpl implements SeatingPlanRemoteDataSource {
       if (response.statusCode != 200 || response.data['status'] != true) {
         throw ServerException(
           message: response.data['message'] ?? 'Failed to delete floor',
+          statusCode: response.statusCode,
+        );
+      }
+    } on DioException catch (e) {
+      throw ServerException(
+        message: e.response?.data['message'] ?? 'Network error',
+        statusCode: e.response?.statusCode,
+      );
+    } catch (e) {
+      if (e is ServerException) rethrow;
+      throw UnknownException(e.toString());
+    }
+  }
+
+  @override
+  Future<PosGeneralDataModel> getPosGeneralData({
+    required String uniqueId,
+    required int branchId,
+  }) async {
+    try {
+      final response = await dio.get(
+        '${ApiConstants.baseUrl}/api/$uniqueId${ApiConstants.posGeneralData}',
+        queryParameters: {'branch_id': branchId},
+      );
+
+      if (response.statusCode == 200) {
+        final data = response.data;
+        if (data['status'] == true) {
+          return PosGeneralDataModel.fromJson(data['data']);
+        } else {
+          throw ServerException(
+            message: data['message'] ?? 'Failed to fetch general data',
+          );
+        }
+      } else {
+        throw ServerException(
+          message: 'Server error',
+          statusCode: response.statusCode,
+        );
+      }
+    } on DioException catch (e) {
+      throw ServerException(
+        message: e.response?.data['message'] ?? 'Network error',
+        statusCode: e.response?.statusCode,
+      );
+    } catch (e) {
+      if (e is ServerException) rethrow;
+      throw UnknownException(e.toString());
+    }
+  }
+
+  @override
+  Future<List<PosCategoryWithItemsModel>> getPosCategoriesWithItems({
+    required String uniqueId,
+    required int menuId,
+  }) async {
+    try {
+      final response = await dio.get(
+        '${ApiConstants.baseUrl}/api/$uniqueId${ApiConstants.posCategoriesWithItems}',
+        queryParameters: {'menu_id': menuId},
+      );
+
+      if (response.statusCode == 200) {
+        final data = response.data;
+        if (data['status'] == true) {
+          return (data['data'] as List)
+              .map((item) => PosCategoryWithItemsModel.fromJson(item))
+              .toList();
+        } else {
+          throw ServerException(
+            message: data['message'] ?? 'Failed to fetch categories with items',
+          );
+        }
+      } else {
+        throw ServerException(
+          message: 'Server error',
+          statusCode: response.statusCode,
+        );
+      }
+    } on DioException catch (e) {
+      throw ServerException(
+        message: e.response?.data['message'] ?? 'Network error',
+        statusCode: e.response?.statusCode,
+      );
+    } catch (e) {
+      if (e is ServerException) rethrow;
+      throw UnknownException(e.toString());
+    }
+  }
+
+  @override
+  Future<PosOrderListModel> getPosOrdersByBranch({
+    required String uniqueId,
+    required int branchId,
+  }) async {
+    try {
+      final response = await dio.get(
+        '${ApiConstants.baseUrl}/api/$uniqueId${ApiConstants.posOrdersByBranch}',
+        queryParameters: {'branch_id': branchId},
+      );
+
+      if (response.statusCode == 200) {
+        final data = response.data;
+        if (data['status'] == true) {
+          return PosOrderListModel.fromJson(data['data']);
+        } else {
+          throw ServerException(
+            message: data['message'] ?? 'Failed to fetch orders by branch',
+          );
+        }
+      } else {
+        throw ServerException(
+          message: 'Server error',
           statusCode: response.statusCode,
         );
       }

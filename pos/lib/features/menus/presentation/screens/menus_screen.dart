@@ -406,20 +406,26 @@ class _MenusScreenState extends State<MenusScreen> {
     return _buildTableWrapper(
       header: Row(
         children: [
-          _buildHeaderCell('Name', flex: 3),
+          _buildHeaderCell('Name', flex: 2),
+          _buildHeaderCell('Branches', flex: 2),
           _buildHeaderCell('Visible', flex: 1),
           _buildHeaderCell('Status', flex: 1),
           _buildHeaderCell('Items', flex: 1),
-          _buildHeaderCell('Created At', flex: 3),
+          _buildHeaderCell('Created At', flex: 2),
           _buildHeaderCell('Action', flex: 2, alignment: Alignment.centerRight),
         ],
       ),
       itemCount: menus.length,
       itemBuilder: (context, index) {
         final menu = menus[index];
+        final branchesText = menu.branches.map((b) => b.name).join(', ');
         return _buildRowWrapper(
           children: [
-            _buildDataCell(menu.name, flex: 3),
+            _buildDataCell(menu.name, flex: 2),
+            _buildDataCell(
+              branchesText.isEmpty ? 'All Branches' : branchesText,
+              flex: 2,
+            ),
             _buildStatusCell(
               menu.isOnlineVisibility ? 'Yes' : 'No',
               menu.isOnlineVisibility,
@@ -431,7 +437,7 @@ class _MenusScreenState extends State<MenusScreen> {
               flex: 1,
             ),
             _buildDataCell(menu.menuItemsCount.toString(), flex: 1),
-            _buildDataCell(_formatDate(menu.createdAt), flex: 3),
+            _buildDataCell(_formatDate(menu.createdAt), flex: 2),
             _buildActionCell(
               flex: 2,
               onEdit: () {

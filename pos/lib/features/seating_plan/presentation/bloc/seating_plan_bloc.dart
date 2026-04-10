@@ -16,11 +16,17 @@ import 'package:pos/features/seating_plan/domain/usecases/create_seating_plan_fl
 import 'package:pos/features/seating_plan/domain/usecases/update_seating_plan_floor_usecase.dart';
 import 'package:pos/features/seating_plan/domain/usecases/get_seating_plan_floor_form_data_usecase.dart';
 import 'package:pos/features/seating_plan/domain/usecases/create_seating_plan_table_usecase.dart';
+import 'package:pos/features/seating_plan/domain/usecases/get_seating_plan_tables_by_branch_usecase.dart';
+import 'package:pos/features/seating_plan/domain/usecases/get_pos_general_data_usecase.dart';
+import 'package:pos/features/seating_plan/domain/usecases/get_pos_categories_with_items_usecase.dart';
+import 'package:pos/features/seating_plan/domain/usecases/get_pos_orders_by_branch_usecase.dart';
+
 import 'seating_plan_event.dart';
 import 'seating_plan_state.dart';
 
 class SeatingPlanBloc extends Bloc<SeatingPlanEvent, SeatingPlanState> {
   final GetSeatingPlanTablesUseCase getSeatingPlanTablesUseCase;
+  final GetSeatingPlanTablesByBranchUseCase getSeatingPlanTablesByBranchUseCase;
   final GetSeatingPlanZonesUseCase getSeatingPlanZonesUseCase;
   final GetSeatingPlanFloorsUseCase getSeatingPlanFloorsUseCase;
   final DeleteSeatingPlanTableUseCase deleteSeatingPlanTableUseCase;
@@ -37,9 +43,13 @@ class SeatingPlanBloc extends Bloc<SeatingPlanEvent, SeatingPlanState> {
   final UpdateSeatingPlanFloorUseCase updateSeatingPlanFloorUseCase;
   final GetSeatingPlanFloorFormDataUseCase getSeatingPlanFloorFormDataUseCase;
   final CreateSeatingPlanTableUseCase createSeatingPlanTableUseCase;
+  final GetPosGeneralDataUseCase getPosGeneralDataUseCase;
+  final GetPosCategoriesWithItemsUseCase getPosCategoriesWithItemsUseCase;
+  final GetPosOrdersByBranchUseCase getPosOrdersByBranchUseCase;
 
   SeatingPlanBloc({
     required this.getSeatingPlanTablesUseCase,
+    required this.getSeatingPlanTablesByBranchUseCase,
     required this.getSeatingPlanZonesUseCase,
     required this.getSeatingPlanFloorsUseCase,
     required this.deleteSeatingPlanTableUseCase,
@@ -56,8 +66,14 @@ class SeatingPlanBloc extends Bloc<SeatingPlanEvent, SeatingPlanState> {
     required this.updateSeatingPlanFloorUseCase,
     required this.getSeatingPlanFloorFormDataUseCase,
     required this.createSeatingPlanTableUseCase,
-  }) : super(SeatingPlanInitial()) {
+    required this.getPosGeneralDataUseCase,
+    required this.getPosCategoriesWithItemsUseCase,
+    required this.getPosOrdersByBranchUseCase,
+  }) : super(const SeatingPlanState()) {
     on<GetSeatingPlanTablesRequested>(_onGetSeatingPlanTablesRequested);
+    on<GetSeatingPlanTablesByBranchRequested>(
+      _onGetSeatingPlanTablesByBranchRequested,
+    );
     on<GetSeatingPlanZonesRequested>(_onGetSeatingPlanZonesRequested);
     on<GetSeatingPlanFloorsRequested>(_onGetSeatingPlanFloorsRequested);
     on<DeleteSeatingPlanTableRequested>(_onDeleteSeatingPlanTableRequested);
@@ -80,20 +96,63 @@ class SeatingPlanBloc extends Bloc<SeatingPlanEvent, SeatingPlanState> {
       _onGetSeatingPlanFloorFormDataRequested,
     );
     on<CreateSeatingPlanTableRequested>(_onCreateSeatingPlanTableRequested);
+    on<GetPosGeneralDataRequested>(_onGetPosGeneralDataRequested);
+    on<GetPosCategoriesWithItemsRequested>(
+      _onGetPosCategoriesWithItemsRequested,
+    );
+    on<GetPosOrdersByBranchRequested>(_onGetPosOrdersByBranchRequested);
+  }
+
+  Future<void> _onGetSeatingPlanTablesByBranchRequested(
+    GetSeatingPlanTablesByBranchRequested event,
+    Emitter<SeatingPlanState> emit,
+  ) async {
+    emit(state.copyWith(status: SeatingPlanStatus.loading));
+    try {
+      final tables = await getSeatingPlanTablesByBranchUseCase.execute(
+        uniqueId: event.uniqueId,
+        branchId: event.branchId,
+      );
+      final formData = await getSeatingPlanTableFormDataUseCase.call(
+        uniqueId: event.uniqueId,
+      );
+      emit(
+        state.copyWith(
+          status: SeatingPlanStatus.loaded,
+          tables: tables,
+          formData: formData,
+        ),
+      );
+    } catch (e) {
+      emit(
+        state.copyWith(status: SeatingPlanStatus.error, message: e.toString()),
+      );
+    }
   }
 
   Future<void> _onGetSeatingPlanTablesRequested(
     GetSeatingPlanTablesRequested event,
     Emitter<SeatingPlanState> emit,
   ) async {
-    emit(SeatingPlanLoading());
+    emit(state.copyWith(status: SeatingPlanStatus.loading));
     try {
       final tables = await getSeatingPlanTablesUseCase.execute(
         uniqueId: event.uniqueId,
       );
-      emit(SeatingPlanTablesLoaded(tables: tables));
+      final formData = await getSeatingPlanTableFormDataUseCase.call(
+        uniqueId: event.uniqueId,
+      );
+      emit(
+        state.copyWith(
+          status: SeatingPlanStatus.loaded,
+          tables: tables,
+          formData: formData,
+        ),
+      );
     } catch (e) {
-      emit(SeatingPlanError(message: e.toString()));
+      emit(
+        state.copyWith(status: SeatingPlanStatus.error, message: e.toString()),
+      );
     }
   }
 
@@ -101,14 +160,16 @@ class SeatingPlanBloc extends Bloc<SeatingPlanEvent, SeatingPlanState> {
     GetSeatingPlanZonesRequested event,
     Emitter<SeatingPlanState> emit,
   ) async {
-    emit(SeatingPlanLoading());
+    emit(state.copyWith(status: SeatingPlanStatus.loading));
     try {
       final zones = await getSeatingPlanZonesUseCase.call(
         uniqueId: event.uniqueId,
       );
-      emit(SeatingPlanZonesLoaded(zones: zones));
+      emit(state.copyWith(status: SeatingPlanStatus.loaded, zones: zones));
     } catch (e) {
-      emit(SeatingPlanError(message: e.toString()));
+      emit(
+        state.copyWith(status: SeatingPlanStatus.error, message: e.toString()),
+      );
     }
   }
 
@@ -116,14 +177,16 @@ class SeatingPlanBloc extends Bloc<SeatingPlanEvent, SeatingPlanState> {
     GetSeatingPlanFloorsRequested event,
     Emitter<SeatingPlanState> emit,
   ) async {
-    emit(SeatingPlanLoading());
+    emit(state.copyWith(status: SeatingPlanStatus.loading));
     try {
       final floors = await getSeatingPlanFloorsUseCase.call(
         uniqueId: event.uniqueId,
       );
-      emit(SeatingPlanFloorsLoaded(floors: floors));
+      emit(state.copyWith(status: SeatingPlanStatus.loaded, floors: floors));
     } catch (e) {
-      emit(SeatingPlanError(message: e.toString()));
+      emit(
+        state.copyWith(status: SeatingPlanStatus.error, message: e.toString()),
+      );
     }
   }
 
@@ -131,27 +194,27 @@ class SeatingPlanBloc extends Bloc<SeatingPlanEvent, SeatingPlanState> {
     DeleteSeatingPlanTableRequested event,
     Emitter<SeatingPlanState> emit,
   ) async {
-    final currentState = state;
     try {
       await deleteSeatingPlanTableUseCase.call(
         uniqueId: event.uniqueId,
         tableId: event.tableId,
       );
-      emit(
-        const SeatingPlanDeleteSuccess(message: 'Table deleted successfully'),
-      );
 
-      if (currentState is SeatingPlanTablesLoaded) {
-        final updatedTables = currentState.tables
-            .where((table) => table.id != event.tableId)
-            .toList();
-        emit(SeatingPlanTablesLoaded(tables: updatedTables));
-      }
+      final updatedTables = state.tables
+          .where((table) => table.id != event.tableId)
+          .toList();
+
+      emit(
+        state.copyWith(
+          status: SeatingPlanStatus.actionSuccess,
+          message: 'Table deleted successfully',
+          tables: updatedTables,
+        ),
+      );
     } catch (e) {
-      emit(SeatingPlanError(message: e.toString()));
-      if (currentState is SeatingPlanTablesLoaded) {
-        emit(currentState);
-      }
+      emit(
+        state.copyWith(status: SeatingPlanStatus.error, message: e.toString()),
+      );
     }
   }
 
@@ -159,27 +222,27 @@ class SeatingPlanBloc extends Bloc<SeatingPlanEvent, SeatingPlanState> {
     DeleteSeatingPlanZoneRequested event,
     Emitter<SeatingPlanState> emit,
   ) async {
-    final currentState = state;
     try {
       await deleteSeatingPlanZoneUseCase.call(
         uniqueId: event.uniqueId,
         zoneId: event.zoneId,
       );
-      emit(
-        const SeatingPlanDeleteSuccess(message: 'Zone deleted successfully'),
-      );
 
-      if (currentState is SeatingPlanZonesLoaded) {
-        final updatedZones = currentState.zones
-            .where((zone) => zone.id != event.zoneId)
-            .toList();
-        emit(SeatingPlanZonesLoaded(zones: updatedZones));
-      }
+      final updatedZones = state.zones
+          .where((zone) => zone.id != event.zoneId)
+          .toList();
+
+      emit(
+        state.copyWith(
+          status: SeatingPlanStatus.actionSuccess,
+          message: 'Zone deleted successfully',
+          zones: updatedZones,
+        ),
+      );
     } catch (e) {
-      emit(SeatingPlanError(message: e.toString()));
-      if (currentState is SeatingPlanZonesLoaded) {
-        emit(currentState);
-      }
+      emit(
+        state.copyWith(status: SeatingPlanStatus.error, message: e.toString()),
+      );
     }
   }
 
@@ -187,27 +250,27 @@ class SeatingPlanBloc extends Bloc<SeatingPlanEvent, SeatingPlanState> {
     DeleteSeatingPlanFloorRequested event,
     Emitter<SeatingPlanState> emit,
   ) async {
-    final currentState = state;
     try {
       await deleteSeatingPlanFloorUseCase.call(
         uniqueId: event.uniqueId,
         floorId: event.floorId,
       );
-      emit(
-        const SeatingPlanDeleteSuccess(message: 'Floor deleted successfully'),
-      );
 
-      if (currentState is SeatingPlanFloorsLoaded) {
-        final updatedFloors = currentState.floors
-            .where((floor) => floor.id != event.floorId)
-            .toList();
-        emit(SeatingPlanFloorsLoaded(floors: updatedFloors));
-      }
+      final updatedFloors = state.floors
+          .where((floor) => floor.id != event.floorId)
+          .toList();
+
+      emit(
+        state.copyWith(
+          status: SeatingPlanStatus.actionSuccess,
+          message: 'Floor deleted successfully',
+          floors: updatedFloors,
+        ),
+      );
     } catch (e) {
-      emit(SeatingPlanError(message: e.toString()));
-      if (currentState is SeatingPlanFloorsLoaded) {
-        emit(currentState);
-      }
+      emit(
+        state.copyWith(status: SeatingPlanStatus.error, message: e.toString()),
+      );
     }
   }
 
@@ -215,7 +278,6 @@ class SeatingPlanBloc extends Bloc<SeatingPlanEvent, SeatingPlanState> {
     UpdateSeatingPlanTableRequested event,
     Emitter<SeatingPlanState> emit,
   ) async {
-    final currentState = state;
     try {
       await updateSeatingPlanTableUseCase.call(
         uniqueId: event.uniqueId,
@@ -223,18 +285,16 @@ class SeatingPlanBloc extends Bloc<SeatingPlanEvent, SeatingPlanState> {
         data: event.data,
       );
       emit(
-        const SeatingPlanTableUpdateSuccess(
+        state.copyWith(
+          status: SeatingPlanStatus.actionSuccess,
           message: 'Table updated successfully',
         ),
       );
-
-      // Optionally refresh the list
       add(GetSeatingPlanTablesRequested(uniqueId: event.uniqueId));
     } catch (e) {
-      emit(SeatingPlanError(message: e.toString()));
-      if (currentState is SeatingPlanTablesLoaded) {
-        emit(currentState);
-      }
+      emit(
+        state.copyWith(status: SeatingPlanStatus.error, message: e.toString()),
+      );
     }
   }
 
@@ -246,9 +306,13 @@ class SeatingPlanBloc extends Bloc<SeatingPlanEvent, SeatingPlanState> {
       final formData = await getSeatingPlanTableFormDataUseCase.call(
         uniqueId: event.uniqueId,
       );
-      emit(SeatingPlanTableFormDataLoaded(formData: formData));
+      emit(
+        state.copyWith(status: SeatingPlanStatus.loaded, formData: formData),
+      );
     } catch (e) {
-      emit(SeatingPlanError(message: e.toString()));
+      emit(
+        state.copyWith(status: SeatingPlanStatus.error, message: e.toString()),
+      );
     }
   }
 
@@ -256,14 +320,16 @@ class SeatingPlanBloc extends Bloc<SeatingPlanEvent, SeatingPlanState> {
     GetSeatingPlanMergesRequested event,
     Emitter<SeatingPlanState> emit,
   ) async {
-    emit(SeatingPlanLoading());
+    emit(state.copyWith(status: SeatingPlanStatus.loading));
     try {
       final merges = await getSeatingPlanMergesUseCase.call(
         uniqueId: event.uniqueId,
       );
-      emit(SeatingPlanMergesLoaded(merges: merges));
+      emit(state.copyWith(status: SeatingPlanStatus.loaded, merges: merges));
     } catch (e) {
-      emit(SeatingPlanError(message: e.toString()));
+      emit(
+        state.copyWith(status: SeatingPlanStatus.error, message: e.toString()),
+      );
     }
   }
 
@@ -271,24 +337,27 @@ class SeatingPlanBloc extends Bloc<SeatingPlanEvent, SeatingPlanState> {
     DeleteSeatingPlanMergeRequested event,
     Emitter<SeatingPlanState> emit,
   ) async {
-    final currentState = state;
-    await deleteSeatingPlanMergeUseCase.call(
-      uniqueId: event.uniqueId,
-      mergeId: event.mergeId,
-    );
-
     try {
-      if (currentState is SeatingPlanMergesLoaded) {
-        final updatedMerges = currentState.merges
-            .where((merge) => merge.id != event.mergeId)
-            .toList();
-        emit(SeatingPlanMergesLoaded(merges: updatedMerges));
-      }
+      await deleteSeatingPlanMergeUseCase.call(
+        uniqueId: event.uniqueId,
+        mergeId: event.mergeId,
+      );
+
+      final updatedMerges = state.merges
+          .where((merge) => merge.id != event.mergeId)
+          .toList();
+
       emit(
-        const SeatingPlanDeleteSuccess(message: 'Merge deleted successfully'),
+        state.copyWith(
+          status: SeatingPlanStatus.actionSuccess,
+          message: 'Merge deleted successfully',
+          merges: updatedMerges,
+        ),
       );
     } catch (e) {
-      emit(SeatingPlanError(message: e.toString()));
+      emit(
+        state.copyWith(status: SeatingPlanStatus.error, message: e.toString()),
+      );
     }
   }
 
@@ -296,20 +365,23 @@ class SeatingPlanBloc extends Bloc<SeatingPlanEvent, SeatingPlanState> {
     CreateSeatingPlanZoneRequested event,
     Emitter<SeatingPlanState> emit,
   ) async {
-    emit(SeatingPlanLoading());
+    emit(state.copyWith(status: SeatingPlanStatus.loading));
     try {
       await createSeatingPlanZoneUseCase.execute(
         uniqueId: event.uniqueId,
         data: event.data,
       );
       emit(
-        const SeatingPlanZoneActionSuccess(
+        state.copyWith(
+          status: SeatingPlanStatus.actionSuccess,
           message: 'Zone created successfully',
         ),
       );
       add(GetSeatingPlanZonesRequested(uniqueId: event.uniqueId));
     } catch (e) {
-      emit(SeatingPlanError(message: e.toString()));
+      emit(
+        state.copyWith(status: SeatingPlanStatus.error, message: e.toString()),
+      );
     }
   }
 
@@ -317,7 +389,7 @@ class SeatingPlanBloc extends Bloc<SeatingPlanEvent, SeatingPlanState> {
     UpdateSeatingPlanZoneRequested event,
     Emitter<SeatingPlanState> emit,
   ) async {
-    emit(SeatingPlanLoading());
+    emit(state.copyWith(status: SeatingPlanStatus.loading));
     try {
       await updateSeatingPlanZoneUseCase.execute(
         uniqueId: event.uniqueId,
@@ -325,13 +397,16 @@ class SeatingPlanBloc extends Bloc<SeatingPlanEvent, SeatingPlanState> {
         data: event.data,
       );
       emit(
-        const SeatingPlanZoneActionSuccess(
+        state.copyWith(
+          status: SeatingPlanStatus.actionSuccess,
           message: 'Zone updated successfully',
         ),
       );
       add(GetSeatingPlanZonesRequested(uniqueId: event.uniqueId));
     } catch (e) {
-      emit(SeatingPlanError(message: e.toString()));
+      emit(
+        state.copyWith(status: SeatingPlanStatus.error, message: e.toString()),
+      );
     }
   }
 
@@ -343,9 +418,13 @@ class SeatingPlanBloc extends Bloc<SeatingPlanEvent, SeatingPlanState> {
       final formData = await getSeatingPlanZoneFormDataUseCase.call(
         uniqueId: event.uniqueId,
       );
-      emit(SeatingPlanZoneFormDataLoaded(formData: formData));
+      emit(
+        state.copyWith(status: SeatingPlanStatus.loaded, formData: formData),
+      );
     } catch (e) {
-      emit(SeatingPlanError(message: e.toString()));
+      emit(
+        state.copyWith(status: SeatingPlanStatus.error, message: e.toString()),
+      );
     }
   }
 
@@ -353,20 +432,23 @@ class SeatingPlanBloc extends Bloc<SeatingPlanEvent, SeatingPlanState> {
     CreateSeatingPlanFloorRequested event,
     Emitter<SeatingPlanState> emit,
   ) async {
-    emit(SeatingPlanLoading());
+    emit(state.copyWith(status: SeatingPlanStatus.loading));
     try {
       await createSeatingPlanFloorUseCase.execute(
         uniqueId: event.uniqueId,
         data: event.data,
       );
       emit(
-        const SeatingPlanFloorActionSuccess(
+        state.copyWith(
+          status: SeatingPlanStatus.actionSuccess,
           message: 'Floor created successfully',
         ),
       );
       add(GetSeatingPlanFloorsRequested(uniqueId: event.uniqueId));
     } catch (e) {
-      emit(SeatingPlanError(message: e.toString()));
+      emit(
+        state.copyWith(status: SeatingPlanStatus.error, message: e.toString()),
+      );
     }
   }
 
@@ -374,7 +456,7 @@ class SeatingPlanBloc extends Bloc<SeatingPlanEvent, SeatingPlanState> {
     UpdateSeatingPlanFloorRequested event,
     Emitter<SeatingPlanState> emit,
   ) async {
-    emit(SeatingPlanLoading());
+    emit(state.copyWith(status: SeatingPlanStatus.loading));
     try {
       await updateSeatingPlanFloorUseCase.execute(
         uniqueId: event.uniqueId,
@@ -382,13 +464,16 @@ class SeatingPlanBloc extends Bloc<SeatingPlanEvent, SeatingPlanState> {
         data: event.data,
       );
       emit(
-        const SeatingPlanFloorActionSuccess(
+        state.copyWith(
+          status: SeatingPlanStatus.actionSuccess,
           message: 'Floor updated successfully',
         ),
       );
       add(GetSeatingPlanFloorsRequested(uniqueId: event.uniqueId));
     } catch (e) {
-      emit(SeatingPlanError(message: e.toString()));
+      emit(
+        state.copyWith(status: SeatingPlanStatus.error, message: e.toString()),
+      );
     }
   }
 
@@ -400,9 +485,13 @@ class SeatingPlanBloc extends Bloc<SeatingPlanEvent, SeatingPlanState> {
       final formData = await getSeatingPlanFloorFormDataUseCase.call(
         uniqueId: event.uniqueId,
       );
-      emit(SeatingPlanFloorFormDataLoaded(formData: formData));
+      emit(
+        state.copyWith(status: SeatingPlanStatus.loaded, formData: formData),
+      );
     } catch (e) {
-      emit(SeatingPlanError(message: e.toString()));
+      emit(
+        state.copyWith(status: SeatingPlanStatus.error, message: e.toString()),
+      );
     }
   }
 
@@ -410,20 +499,86 @@ class SeatingPlanBloc extends Bloc<SeatingPlanEvent, SeatingPlanState> {
     CreateSeatingPlanTableRequested event,
     Emitter<SeatingPlanState> emit,
   ) async {
-    emit(SeatingPlanLoading());
+    emit(state.copyWith(status: SeatingPlanStatus.loading));
     try {
       await createSeatingPlanTableUseCase.execute(
         uniqueId: event.uniqueId,
         data: event.data,
       );
       emit(
-        const SeatingPlanTableActionSuccess(
+        state.copyWith(
+          status: SeatingPlanStatus.actionSuccess,
           message: 'Table created successfully',
         ),
       );
       add(GetSeatingPlanTablesRequested(uniqueId: event.uniqueId));
     } catch (e) {
-      emit(SeatingPlanError(message: e.toString()));
+      emit(
+        state.copyWith(status: SeatingPlanStatus.error, message: e.toString()),
+      );
+    }
+  }
+
+  Future<void> _onGetPosGeneralDataRequested(
+    GetPosGeneralDataRequested event,
+    Emitter<SeatingPlanState> emit,
+  ) async {
+    try {
+      final generalData = await getPosGeneralDataUseCase.call(
+        uniqueId: event.uniqueId,
+        branchId: event.branchId,
+      );
+      emit(
+        state.copyWith(
+          status: SeatingPlanStatus.loaded,
+          generalData: generalData,
+        ),
+      );
+    } catch (e) {
+      emit(
+        state.copyWith(status: SeatingPlanStatus.error, message: e.toString()),
+      );
+    }
+  }
+
+  Future<void> _onGetPosCategoriesWithItemsRequested(
+    GetPosCategoriesWithItemsRequested event,
+    Emitter<SeatingPlanState> emit,
+  ) async {
+    emit(state.copyWith(status: SeatingPlanStatus.loading));
+    try {
+      final categories = await getPosCategoriesWithItemsUseCase.call(
+        uniqueId: event.uniqueId,
+        menuId: event.menuId,
+      );
+      emit(
+        state.copyWith(
+          status: SeatingPlanStatus.loaded,
+          posCategories: categories,
+        ),
+      );
+    } catch (e) {
+      emit(
+        state.copyWith(status: SeatingPlanStatus.error, message: e.toString()),
+      );
+    }
+  }
+
+  Future<void> _onGetPosOrdersByBranchRequested(
+    GetPosOrdersByBranchRequested event,
+    Emitter<SeatingPlanState> emit,
+  ) async {
+    emit(state.copyWith(status: SeatingPlanStatus.loading));
+    try {
+      final orders = await getPosOrdersByBranchUseCase.call(
+        uniqueId: event.uniqueId,
+        branchId: event.branchId,
+      );
+      emit(state.copyWith(status: SeatingPlanStatus.loaded, posOrders: orders));
+    } catch (e) {
+      emit(
+        state.copyWith(status: SeatingPlanStatus.error, message: e.toString()),
+      );
     }
   }
 }

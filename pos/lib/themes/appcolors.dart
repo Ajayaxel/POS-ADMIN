@@ -1,5 +1,5 @@
 import 'dart:ui';
 
 class AppColors {
-  static const Color redColor = Color(0xFFE12601);
+  static const Color redColor = Color.fromARGB(255, 223, 7, 11);
 }

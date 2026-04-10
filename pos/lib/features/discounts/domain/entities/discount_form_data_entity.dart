@@ -21,14 +21,14 @@ class DiscountFormDataEntity extends Equatable {
 
   @override
   List<Object?> get props => [
-        scopes,
-        types,
-        branches,
-        categories,
-        products,
-        orderTypes,
-        availableDays,
-      ];
+    scopes,
+    types,
+    branches,
+    categories,
+    products,
+    orderTypes,
+    availableDays,
+  ];
 }
 
 class LabelValueOption extends Equatable {

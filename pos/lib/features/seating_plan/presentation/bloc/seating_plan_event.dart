@@ -16,6 +16,19 @@ class GetSeatingPlanTablesRequested extends SeatingPlanEvent {
   List<Object?> get props => [uniqueId];
 }
 
+class GetSeatingPlanTablesByBranchRequested extends SeatingPlanEvent {
+  final String uniqueId;
+  final int branchId;
+
+  const GetSeatingPlanTablesByBranchRequested({
+    required this.uniqueId,
+    required this.branchId,
+  });
+
+  @override
+  List<Object?> get props => [uniqueId, branchId];
+}
+
 class GetSeatingPlanZonesRequested extends SeatingPlanEvent {
   final String uniqueId;
 
@@ -204,4 +217,43 @@ class CreateSeatingPlanTableRequested extends SeatingPlanEvent {
 
   @override
   List<Object?> get props => [uniqueId, data];
+}
+
+class GetPosGeneralDataRequested extends SeatingPlanEvent {
+  final String uniqueId;
+  final int branchId;
+
+  const GetPosGeneralDataRequested({
+    required this.uniqueId,
+    required this.branchId,
+  });
+
+  @override
+  List<Object?> get props => [uniqueId, branchId];
+}
+
+class GetPosCategoriesWithItemsRequested extends SeatingPlanEvent {
+  final String uniqueId;
+  final int menuId;
+
+  const GetPosCategoriesWithItemsRequested({
+    required this.uniqueId,
+    required this.menuId,
+  });
+
+  @override
+  List<Object?> get props => [uniqueId, menuId];
+}
+
+class GetPosOrdersByBranchRequested extends SeatingPlanEvent {
+  final String uniqueId;
+  final int branchId;
+
+  const GetPosOrdersByBranchRequested({
+    required this.uniqueId,
+    required this.branchId,
+  });
+
+  @override
+  List<Object?> get props => [uniqueId, branchId];
 }
